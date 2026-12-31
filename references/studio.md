@@ -44,6 +44,7 @@ Projection is `[a-b,(a+b)/2-z]`. Use `Pixel.flat`, `wall`, `face`, `box`, `line`
 - `District.block(i,j,(a,b)=>{…})` supplies roads, paving, lamps, crossings and street trees. A block spans 736 units from `[736*i,736*j]`. Keep main structures roughly within relative coordinates 140–574 and walking lanes near 116 and 602. Grid traffic uses nonnegative cells. Negative cells can provide scenery. Use `District.row(a,b,['CAFE','BOOKS','TEA'],1)` for supporting buildings. Design a distinct mass, facade and entrance activity for each landmark.
 - On irregular shorelines, draw polygons, steps and parcels directly. Use `Street.walk(a,b,u,v,count,z,lane)` for straight paths, `Street.bench(a,b,side,occupied,z)` for seating, `Street.tree(a,b,type)` for trees and `Street.glow(a,b,z,radius,kind)` for local light.
 - For custom lanes, call `actors.vehicle(a,b,z,id,axis,reverse,braking,type)` with axis 0 along a or 1 along b and type `car`, `taxi` or `bus`. Supply positions, braking and direction according to signals. For grid traffic use `Street.edge(i,j,axis)` and `Street.data.leftTraffic`. Set `plan.busLabel` and `busLine` for signs. Edit models in `vehicles.js`.
+- The grid also uses `Riders.get(kind,rev,index)` in `vehicles.js`. It generates a 64 × 88 color and height pair on demand for four commuters, two headings and 27 crank, stop and push-off poses. See [rider motion](life.md). Check Clock Market at 10 and 10.72 seconds with zoom 2.1.
 
 ### Facades and doors
 
@@ -55,12 +56,23 @@ Use `Buildings.building(a,b,w,d,n,wallColor,trim,name,style,sideName)` or `offic
 
 Customize clothing with `Street.data.wardrobe={5:{role:'camera',coat:0x265594}}`. In `actors.person(a,b,z,id,row,frame,flip,idle)`, IDs range from 0 to 39. Rows 0–7 cover eight directions with 12 frames each. Rows 8 and 9 are idle and blink, 10 seated and 11 actions. Action frame 1 takes a photo, 3 checks a phone and 10 → 11 raises a drink.
 
+The native renderer caches single cells. Keep each row and frame distinct in `poseSprite` if extending the sheet. Use `idle=false` when selecting exact poses. For an eight-way heading `d` from 0 through 7, the following cells let a rider sit and look around without rotating the chair.
+
+| Motion | Row | Frame |
+| --- | --- | --- |
+| Lower into a seat | 10 | `7 + min(d,8-d)`, mirror for d > 4 |
+| Seated | `8 + (d >> 2)` | `8 + (d & 3)` |
+| Look to either side | 12 or 13 | d |
+| Blink while seated | `12 + (d >> 2)` | `8 + (d & 3)` |
+| Raise, wave and lower a hand | 14 | 0, 1, 2, 3, 2, 3, 2, 1, 0 |
+
 For walking, waiting, crossing and steps, try `actors.routeWalker('unique',5,[[0,900,900,4],[4,1040,900,4],[6,1040,900,4],[10,900,900,4]],t,1)`. Each node holds `[seconds,a,b,z]`. Repeated positions create a stop for an action. Close the route at the last node. Match local signals, pace and occlusion. Check foot contact and lane clearance.
 
 ### Waterfront and camera
 
 - Draw the sea with `Pixel.flat(a,b,w,d,0,Pixel.wave|0x298bad)`. A pond may sit at z=3. Shape faces to the actual shore. `Street.data.sunX` sets the projected horizontal position of sunset reflections. `District.pier(a,b,length)` and `Street.data.cruise={stops:[[a,b,length],…]}` illustrate two parallel berths extending along +b. For other orientations, boats or stop counts, revise approach and departure tangents, gates and passenger routes in `cruise.js`. Test a full circuit. Remove piers and cruise settings for inland scenes. See [Water and ferry service](water.md).
 - `atlas.seek(id,time,mood,zoom=1)` pauses and redraws synchronously. Use moods 0, 1 and 2 for day, dusk and night. Wait for image decoding before using `window.atlas`. Read the viewport with `atlas.state()` and sample the composite with `atlas.inspect()`. See `controls.js` for gestures, keyboard, following, doors and water taps. The starter is silent. See [City soundtracks](music.md) when audio is requested.
+- For a moving reference point, try `atlas.seek('landing',25,0,3.2,'ferry')` for the observation deck and `atlas.seek('dock',59,0,2.84,'ferry')` for the return turn. These times belong to the 72-second example. Tap a waiting passenger around second 8 to follow their trip. Tap an empty part of the hull to follow the boat. Use Exit to release the camera.
 
 ## A custom cinema block
 
@@ -74,7 +86,7 @@ The [cinema and record shop scene](cinema-example.js) and [matching plan](cinema
 
 ## Acceptance checks
 
-In `plan.checks` choose times and locations with unobstructed targets. Include at least one close view, for example `[{"place":"main","zoom":2.1,"time":3.5,"expect":["person","car","door"]}]`. Allowed targets are `person`, `car`, `bus`, `door`, `water`, `ferry`, `passenger` and `motion`. Use `traffic:false` for truly car-free scenes and `population:false` for unpopulated scenes. Keep checks for every expected feature even when they fail.
+In `plan.checks` choose times and locations with unobstructed targets. Include at least one close view, for example `[{"place":"main","zoom":2.1,"time":3.5,"expect":["person","car","door"]}]`. Allowed targets are `person`, `car`, `bus`, `rider`, `door`, `water`, `ferry`, `passenger`, `seated` and `motion`. Use `"camera":"ferry"` for a check that moves with the ship. The default camera stays at the named place. Use `traffic:false` for truly car-free scenes and `population:false` for unpopulated scenes. Keep checks for every expected feature even when they fail.
 
 ```sh
 python3 "$SKILL/scripts/atlas.py" build ./city

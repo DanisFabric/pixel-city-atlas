@@ -231,9 +231,10 @@ def review(path,plan,release,report):
     checks=plan.get("checks",[])
     ids={p["id"] for p in plan["places"]}
     need(isinstance(checks,list) and checks,"Add plan.checks for live, unobstructed close views")
-    kinds={"person","car","bus","door","water","ferry","passenger","motion"}
+    kinds={"person","car","bus","rider","door","water","ferry","passenger","seated","motion"}
     for q in checks:
         need(isinstance(q,dict) and text(q.get("place")) and q["place"] in ids,"Check needs a place ID")
+        need(q.get("camera") in (None,"ferry"),"Unknown check camera")
         need(number(q.get("time")) and q["time"]>=0 and number(q.get("zoom")) and .76<=q["zoom"]<=4.4,"Check time or zoom out of range")
         ex=q.get("expect")
         need(isinstance(ex,list) and ex and all(text(k) and k in kinds for k in ex),"Invalid check expectations")

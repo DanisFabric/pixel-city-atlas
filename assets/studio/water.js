@@ -212,84 +212,158 @@ const Water=(()=>{
      }
    }
  }
- // Read the visible hull column by column, after it has been depth-tested.
- // Project down from the waterline, splitting the reflection into moving
- // horizontal bands. No offscreen buffer or duplicate boat model is needed.
+ // The visible bottom of each column is the contact line. Displace each
+ // reflected scanline together, then split it into shorter wavelets. Near
+ // the hull the reflection should still read as painted steel and glass.
  function hull({dst,mask,w,h,l,top},z,terrain,x,y,t,m,speed){
-   const mid=round(y),left=max(0,round(x)-196),right=min(w,round(x)+196)
-   const bottom=min(h-1,mid+103),low=max(0,mid-96)
-   const shade=pack(m===2?0x07122b:0x0c3d56)
+   const mid=round(y),left=max(0,round(x)-200),right=min(w,round(x)+201)
+   const bottom=min(h-1,mid+103),low=max(0,mid-99)
+   if(right<=left||bottom<low)return
+   prepare()
+   const shade=pack(m===2?0x07122b:0x0c3149)
    const edge=pack(m===2?0x77a2bc:m?0xffdb9e:0xc0fff1)
+   const limits=new Int32Array(right-left)
    for(let u=left;u<right;u++){
      let v=bottom
-     while(v>=low){
-       const at=v*w+u
-       if(z[at]>terrain[at]&&z[at]<36)break
-       v--
+     for(;v>=low;v--){
+       const p=v*w+u
+       if(z[p]>terrain[p]&&z[p]<=26)break
      }
-     if(v<low)continue
-     const swell=sin((u+l)*.15+t*3.1)+cos((u+l)*.059-t*2.7)
-     const length=min(h-v-1,round(93+swell*9))
-     for(let j=1;j<=length;j++){
-       const row=v+j,phase=row+top
-       const i=row*w+u
-       if((mask[i]&7)!==4||z[i]>terrain[i])continue
-       const q=sin(.61*phase+t*2.2)+.52*cos(1.43*phase-t*2.8)
-       const d=round(q*(2+j*.12)+sin(phase*.29-t)*4)
-       const sy=v-round(j*1.27+q*(1+j*.076)),sx=u+d
+     limits[u-left]=v<low?-1:v
+   }
+   for(let v=max(0,low);v<min(h,bottom+153);v++){
+     const wy=v+top
+     const a=sin(wy*.31+t*1.83)+.52*cos(wy*1.07-t*2.6)
+     const b=sin(wy*.19-t*1.12)+.61*sin(wy*.8+t*2.5)
+     for(let u=left,p=v*w+left;u<right;u++,p++){
+       const foot=limits[u-left],j=v-foot
+       if(foot<0||j<1||j>148||(mask[p]&7)!==4||z[p]>terrain[p])continue
+       const X=u+l,n=swell[((wy&511)<<10)+((X+floor(t*5))&1023)]/45
+       const q=a*.67+b*.31+n*.55,spread=.8+j*(.078+.016*speed)
+       const sx=u+round(q*spread),base=limits[sx-left]
+       const sy=base-j+round((b+n)*spread*.57)
        const src=sy*w+sx
-       let c=dst[i]
-       if(j<26)c=blend(c,shade,(1-j/26)*(142+13*swell))
-       if(sy>=0&&sy<h&&sx>=0&&sx<w&&z[src]>terrain[src]){
-         const tone=dst[src]
+       let c=dst[p]
+       if(j<25)c=blend(c,shade,(1-j/25)*148)
+       if(base>=0&&sy>=0&&sy<h&&z[src]>terrain[src]){
+         const tone=dst[src],f=1-j/149
          const lamp=m&&((tone&255)>180||(tone>>8&255)>154)
-         const f=1-j/(length+1)
-         const strength=(lamp?175:109)*(.78+.21*q)*f
+         const strength=(lamp?211:156)*f*(.84+q*.16)
          c=blend(c,tone,strength)
        }
-       if(j<3&&swell>.26)c=blend(c,edge,(swell-.26)*(27+speed*83))
-       dst[i]=c
+       if(j<3&&q>.08)c=blend(c,edge,(q-.08)*(31+speed*94))
+       dst[p]=c
      }
    }
  }
- // Foam is shed from both quarters and carried outwards along the
- // historical course. Waves keep drifting once the ship has slowed down.
- function wake({dst,mask,w,h,l,top},pose,t,m){
-   const bright=pack(m===2?0x81b8d8:m===1?0xffebc6:0xe2fff6)
-   const sea=pack(m===2?0x4d8db2:m===1?0xe4bdad:0x70d6d7)
-   const wash=pack(m===2?0x39618c:m===1?0xc29d92:0x45aebc)
-   const previous=[]
-   for(let j=0;j<=117;j++){
-     const f=j/117,age=2.48*f,s=pose(t-age)
-     const speed=min(1,s.speed/138)
-     if(speed<.018)continue
-     const u=cos(s.heading),v=sin(s.heading),a=s.a-u*110,b=s.b-v*110
-     const strength=speed*(1-f)*(1-f*.46)
-     const trail=age-t
-     for(let k=0;k<9;k++){
-       const side=k&1?-1:1,n=k>>1
-       const chop=sin(trail*13+k*33+f*6)+cos(trail*27-k*7)
-       const crest=n<2
-       const width=crest?35+f*125*speed-n*(13+21*f):n===2?27+f*26:n===3?14+f*9:0
-       const r=side*width+chop*(2+f*4)+sin(trail*68+k*7)*(crest?3:9)
-       const x=a-b-(u+v)*r-l,y=(a+b+(u-v)*r)*.5-top
-       const prev=previous[k]||[x,y]
-       const count=min(10,max(1,round(max(abs(x-prev[0])/5,abs(y-prev[1])/2))))
-       const power=clamp01(.56+.29*chop+.17*sin(f*78+k))
-       for(let i=1;i<=count;i++){
-         const px=round(prev[0]+(x-prev[0])*i/count),py=round(prev[1]+(y-prev[1])*i/count)
-         const extent=round((crest?10:16)+5*power)
-         for(let h0=-2;h0<=2;h0++)stroke(dst,mask,px-extent,py+h0,extent*2,w,h,wash,strength*(crest?56:37))
-         stroke(dst,mask,px-7,py,14,w,h,sea,strength*(crest?128:90))
-         if(power>.21)stroke(dst,mask,px-4,py-1,round(2+10*power),w,h,bright,strength*power*(crest?230:162))
-         // Short-lived foam fragments drift across the smoother wake.
-         const fleck=hash(floor(trail*46),k)
-         for(let b=0;b<3;b++){
-           const bits=fleck>>>(b*9)
-           stroke(dst,mask,px+(bits&15)-8,py+((bits>>4)&15)-7,2+(bits>>8&3),w,h,bright,strength*(crest?156:113))
-         }
+
+ // Foam collects at the edges of neighboring bubbles. Bake the ridge
+ // distances once. World coordinates and the simulation clock, rather
+ // than the current screen or random numbers per frame, drive the drift.
+ let cells
+ function foamField(){
+   const field=new Uint8Array(256*256)
+   for(let v=0;v<256;v++)for(let u=0;u<256;u++){
+     const x=u/8,y=v/8
+     let first=10,second=10
+     for(let j=floor(y)-1;j<=floor(y)+1;j++)for(let i=floor(x)-1;i<=floor(x)+1;i++){
+       const n=hash(i&31,j&31)
+       const a=x-i-.15-(n&255)*.00275,b=y-j-.15-(n>>>8&255)*.00275
+       const d=a*a+b*b
+       if(d<first){second=first;first=d}else if(d<second)second=d
+     }
+     field[v*256+u]=round(255*max(0,1-(Math.sqrt(second)-Math.sqrt(first))*5.2))
+   }
+   return field
+ }
+ // Rasterize a strip across the water in screen space. Carry a lateral
+ // coordinate and the local energy across its cross-section. Narrow wave
+ // crests use the same geometry as the broad, aerated propeller wash.
+ function ribbon(frame,A,B,foam,light,wash,dark,t,jet){
+   const {dst,mask,w,h,l,top}=frame
+   const P=[A[0],A[1],B[1],B[0]]
+   const y0=max(0,Math.ceil(min(P[0][1],P[1][1],P[2][1],P[3][1])))
+   const y1=min(h,Math.ceil(max(P[0][1],P[1][1],P[2][1],P[3][1])))
+   const shift=floor(t*5)
+   for(let y=y0;y<y1;y++){
+     let lo=Infinity,hi=-Infinity,a,b,c,d
+     for(let k=0;k<4;k++){
+       const p=P[k],q=P[(k+1)%4]
+       if((p[1]>y)===(q[1]>y))continue
+       const f=(y-p[1])/(q[1]-p[1]),x=p[0]+f*(q[0]-p[0])
+       const r=p[2]+f*(q[2]-p[2]),e=p[3]+f*(q[3]-p[3])
+       if(x<lo){lo=x;a=r;c=e}
+       if(x>hi){hi=x;b=r;d=e}
+     }
+     const end=min(w,Math.ceil(hi)),Y=y+top
+     const noise=(Y&511)<<10,den=1/(hi-lo)
+     for(let x=max(0,Math.ceil(lo)),i=y*w+x;x<end;x++,i++){
+       if((mask[i]&7)!==4)continue
+       const f=(x-lo)*den,X=x+l
+       const n=chop[noise+((X-shift)&1023)]*.014
+       const s=swell[noise+((X+shift)&1023)]*.017
+       const r=a+f*(b-a)+n*(jet?.22:.36)+s*.23
+       const power=c+(d-c)*f
+       if(abs(r)>=1)continue
+       let col=dst[i]
+       if(jet){
+         const k=min(1,power*(1-r*r)*(.87+n*.34+s*.24))
+         const u=round(X*.73+4*s+2*n),v=round(1.5*Y+4*n)-shift
+         const lace=cells[(v&255)*256+(u&255)]
+         const small=cells[((v*2+shift)&255)*256+((u*2+shift)&255)]
+         const bubbles=clamp01((lace+small*.29)/212+.38*n+.21*s)
+         col=blend(col,wash,121*k)
+         col=blend(col,foam,min(246,k*(20+220*bubbles+58*k)))
+       }else{
+         const crest=max(0,1-abs(r+.17)*2.4)
+         col=blend(col,r>.22?dark:light,power*(1-r*r)*(r>.22?68:90))
+         col=blend(col,foam,166*crest*power*clamp01(.81+n+s*.45))
        }
-       previous[k]=[x,y]
+       dst[i]=col
+     }
+   }
+ }
+ const wakeSeconds=3.75
+ function wake(frame,pose,t,m){
+   const {l,top}=frame
+   const bright=pack(m===2?0xb1d7ec:m===1?0xfff1d4:0xf1fffb)
+   const sea=pack(m===2?0x5b93b6:m===1?0xeac4af:0x8ddbd8)
+   const wash=pack(m===2?0x3778a1:m===1?0xc5a7a0:0x46b4b5)
+   const dark=pack(m===2?0x091535:0x0d4f68)
+   prepare()
+   if(!cells)cells=foamField()
+   const previous=[]
+   function strip(id,s,u,v,x,y,r,p,jet=false){
+     const a=s.a+x*u-y*v,b=s.b+x*v+y*u
+     const X=a-b-l,Y=(a+b)*.5-top,dx=(u+v)*r,dy=(v-u)*r*.5
+     const next=[[X-dx,Y-dy,-1,p],[X+dx,Y+dy,1,p]]
+     if(previous[id])ribbon(frame,previous[id],next,bright,sea,wash,dark,t,jet)
+     previous[id]=next
+   }
+   // The bow parts the surface, feeding the two shoulder waves. Project
+   // each side independently so the near face occludes the opposite one.
+   const now=pose(t),U=cos(now.heading),V=sin(now.heading)
+   const speed=min(1,now.speed/146)
+   if(speed>.02)for(let k=0;k<=20;k++){
+     const f=k/20,r=1-(1-f)**2,x=134-71*f
+     for(let j of [-1,1]){
+       const a=sin(t*5+j*3+k*1.71)
+       strip(8+j,now,U,V,x,j*(9+39*r+a*1.5),4+6*r,speed*(.94+.12*a))
+     }
+   }
+   // Sample old headings as well as old positions, preserving the bend
+   // after a turn. Prop wash dissipates faster than the trailing crests.
+   for(let j=0;j<=78;j++){
+     const f=j/78,age=f*wakeSeconds,s=pose(t-age)
+     if(s.speed<.1){previous.length=0;continue}
+     const u=cos(s.heading),v=sin(s.heading),pace=min(1,s.speed/145)
+     const power=pace*(1-f)*(1-.28*f)
+     for(let k of [-1,1]){
+       const roll=sin((t-age)*5+3*k)*1.8+cos((t-age)*9)*1.4
+       // Two distinct propeller jets spread and mix a hull length astern.
+       if(f<.86)strip(k<0?0:10,s,u,v,-118,k*(16+8*f+roll),13+47*f,power*(1-f/.86)*1.58,true)
+       strip(2+k,s,u,v,63,k*(48+pace*f*215+roll),10+15*f,power*.98)
+       strip(5+k,s,u,v,-100,k*(36+pace*f*183+roll),8+11*f,power*.83)
      }
    }
  }
@@ -326,5 +400,5 @@ const Water=(()=>{
      }
    }
  }
- return {palettes,light,chart,paint,blend,stroke,hull,wake,ripple}
+ return {palettes,light,chart,paint,blend,stroke,hull,wake,wakeSeconds,ripple}
 })()

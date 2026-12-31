@@ -54,30 +54,34 @@ async function main(){
        const result=await page.evaluate(q=>{
          const cv=document.getElementById('view')
          function frame(sec){
-           atlas.seek(q.place,sec,0,q.zoom)
+           atlas.seek(q.place,sec,0,q.zoom,q.camera)
            return cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data
          }
          const first=frame(q.time)
          const info=atlas.inspect()
-         const next=frame(q.time+.72),repeat=frame(q.time)
+         const next=frame(q.time+.72)
+         const second=atlas.inspect().sample
+         const repeat=frame(q.time)
          let changed=0,unstable=0
          for(let i=0;i<first.length;i+=4){
            changed+=Number(first[i]!==next[i]||first[i+1]!==next[i+1]||first[i+2]!==next[i+2])
            unstable+=Number(first[i]!==repeat[i]||first[i+1]!==repeat[i+1]||first[i+2]!==repeat[i+2])
          }
-         return {...info,changed,unstable,state:atlas.state()}
+         return {...info,second,changed,unstable,state:atlas.state()}
        },q)
        const {sample,water,doors,ferry,passengers,changed,unstable}=result
        const full=(k,axis,min)=>sample[k]?.score>=.7&&sample[k][axis]>=min
+       const pair=(k,h)=>full(k,'h',h)&&result.second[k]?.score>=.7&&result.second[k].h>=h
        const ok={
          person:full('person','h',47),car:full('car','w',105),bus:full('bus','w',174),
+         rider:pair('rider',52),seated:pair('seated',37),
          door:doors.length>0,water:water>500,ferry:!!ferry,passenger:passengers>0,motion:changed>64
        }
        if(unstable)errors.push(key+' seek drift '+unstable+' px')
        for(const expected of q.expect)if(!ok[expected])errors.push(key+' did not show '+expected)
        if(!ok.motion)errors.push(key+' scene did not move')
        for(const [suffix,dt] of [['a',0],['b',.72]]){
-         if(dt)await page.evaluate(q=>atlas.seek(q.place,q.time+.72,0,q.zoom),q)
+         if(dt)await page.evaluate(q=>atlas.seek(q.place,q.time+.72,0,q.zoom,q.camera),q)
          await page.screenshot({path:path.join(target,key+'-'+suffix+'.png')})
        }
        details.push({key,check:q,...result})
@@ -96,13 +100,36 @@ async function main(){
      const {stops}=CITY.cruise,{rim,cycle}=Harbor
      const sea={seconds:cycle,blocked:0,crossings:0,unsafe:0,movingOpen:0}
      audit.harbor=sea
+     // Older projects and standing-room boats may have no assigned seats.
+     const assigned=typeof Harbor.deckParty==='function'&&Harbor.deckSeats?.length
+     const trips=stops.map(()=>({board:new Set(),seated:new Set(),exit:new Set()}))
+     let peak=0,peakAt=0
+     if(assigned)Object.assign(sea,{duplicate:0,missedSeat:0,crowded:0})
      for(let i=0;i<cycle*20;i++){
        const t=i/20,s=Harbor.pose(stops,t)
+       if(s.speed>peak){peak=s.speed;peakAt=t}
        if(s.speed>0&&(s.gate>0||s.ramp>0))sea.movingOpen++
-       for(const p of Harbor.passengers(stops,t)){
+       const shore=Harbor.passengers(stops,t)
+       for(const p of shore){
          if(!p.crossing)continue
          sea.crossings++
+         trips[p.i][p.boarding?'board':'exit'].add(p.id)
          if(!s.moored||s.gate<.99||s.ramp<.99||s.i!==p.i)sea.unsafe++
+       }
+       if(assigned){
+         const deck=Harbor.deckParty(s),ids=new Set(shore.map(p=>p.id))
+         for(const p of deck){
+           if(ids.has(p.id))sea.duplicate++
+           ids.add(p.id)
+           if(deck.some(q=>q!==p&&Math.hypot(q.a-p.a,q.b-p.b)<21))sea.crowded++
+           if(p.sit!==1)continue
+           const onSeat=Harbor.deckSeats.some(([x,y])=>{
+             const [a,b]=Harbor.local(s,x,y,0)
+             return Math.hypot(p.a-a,p.b-b)<.01
+           })
+           if(!onSeat)sea.missedSeat++
+           trips[s.i].seated.add(p.id)
+         }
        }
        // Sweep hull edges against the actual baked water mask. Out of
        // bounds and elevated bridge surfaces require their own clearance test.
@@ -121,12 +148,49 @@ async function main(){
        }
        if(blocked)sea.blocked++
      }
+     if(assigned){
+       sea.trips=trips.map(({board,seated},i)=>{
+         const exit=trips[(i+1)%stops.length].exit
+         return {board:[...board],seated:[...seated],exit:[...exit]}
+       })
+       sea.lost=sea.trips.some(({board,seated,exit})=>!board.length||
+         board.length!==seated.length||board.length!==exit.length||
+         board.some(id=>!seated.includes(id)||!exit.includes(id)))
+     }
+     // Isolate the wake from birds, glints and other sources of pixel motion.
+     // Use the actual cruise at speed and a synthetic shore fixed in world space.
+     if(Water.wakeSeconds){
+       const pose=t=>Harbor.pose(stops,t),ship=pose(peakAt)
+       const w=640,h=360,base=0xff905524,dx=13
+       const left=Math.round(ship.a-ship.b)-w/2,top=Math.round((ship.a+ship.b)/2)-h/2
+       const test=(offset,t)=>{
+         const dst=new Uint32Array(w*h).fill(base),mask=new Uint8Array(w*h).fill(4)
+         for(let i=0;i<mask.length;i++)if((i%w+offset)%53<7)mask[i]=0
+         Water.wake({dst,mask,w,h,l:left+offset,top},pose,t,0)
+         return dst
+       }
+       const a=test(0,peakAt),b=test(dx,peakAt)
+       const rest=test(0,Water.wakeSeconds+.1)
+       sea.wake={pixels:0,land:0,drift:0,atRest:0}
+       for(let i=0;i<a.length;i++){
+         const x=i%w
+         if(a[i]!==base){
+           sea.wake.pixels++
+           if(x%53<7)sea.wake.land++
+         }
+         if(x>=dx&&a[i]!==b[i-dx])sea.wake.drift++
+         if(Harbor.dwell>Water.wakeSeconds+.1&&rest[i]!==base)sea.wake.atRest++
+       }
+     }
      return audit
    })
    if(simulation?.pinched)errors.push('A visitor passed a closed door')
    if(simulation?.harbor){
      const s=simulation.harbor
      if(s.blocked||s.unsafe||s.movingOpen)errors.push('Harbor clearance or boarding timing '+JSON.stringify(s))
+     if(s.lost||s.duplicate||s.crowded||s.missedSeat)errors.push('Passenger continuity or seat alignment '+JSON.stringify(s))
+     const w=s.wake
+     if(w&&(!w.pixels||w.land||w.drift||w.atRest))errors.push('Wake clipping, pan or decay '+JSON.stringify(w))
    }
    const sha256=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'index.html'))).digest('hex')
    const nb3=await page.evaluate(()=>typeof NB3!=='undefined'&&typeof NB3.unused==='function'?

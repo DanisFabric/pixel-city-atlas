@@ -172,6 +172,257 @@ function wheel(x,y,r,near,paint){
 return {car,models}
 })()
 
+const Riders=(()=>{
+// Four commuters, each seen approaching and receding. Keep color, lamp mask
+// and depth on identical grids so the wheels roll behind foreground objects.
+const {dark,lit,neon,tau}=Pixel
+const {sin,cos,round,floor,ceil,abs,max,min,sqrt,hypot}=Math
+const ink=0x202039,rubber=0x29283b,slate=0x3b475d,steel=0x78879b,silver=0xbeced3,white=0xfff4db
+const kits=[
+ // frame, jacket, helmet, skin, hair, pants, kit bag
+ [0xf04d27,0xffaa25,0xf64435,0xffc491,0x673936,0x38598d,0x276f92],
+ [0x42d1bb,0x167f83,0xffcd46,0xb36241,0x34212f,0x4c425a,0xe57e42],
+ [0x3076e4,0x415ab1,0xffeacc,0xeba570,0x33253f,0x213654,0xff5d43],
+ [0xeec079,0xde527c,0x3dbdb1,0xf7cdab,0x8d4834,0x3b5484,0xbc7540]
+]
+const W=64,H=88,X=32,Y=72
+function draw(kind,rev,index){
+ const [paint,coat,helm,skin,hair,pants,pack]=kits[kind]
+ const dir=rev?-1:1,cell=new Uint32Array(W*H)
+ // The first 16 cells are a complete crank revolution. Ease off the
+ // saddle in four steps, look up at the light, then rise to push off.
+ const riding=index<16,launch=index>=23
+ const rest=riding?0:launch?(27-index)/5:min(1,(index-15)/5)
+ const glance=index===21,blink=index===22
+ const angle=riding?index*tau/16:(launch?1:-1)*(1-rest)**2*tau/16
+ const roll=angle*1.5
+ const pos=([x,h,k=0])=>[round(dir*x-k),round((dir*x+k)/2-h)]
+ function rect(x,y,w,h,c){
+   x=round(x)+X;y=round(y)+Y
+   if(x<0||y<0||x+w>W||y+h>H)throw Error('Rider cell overflow')
+   for(let j=0;j<h;j++)cell.fill(c,x+(y+j)*W,x+w+(y+j)*W)
+ }
+ function oval(x,y,rx,ry,c){
+   for(let j=-ry;j<=ry;j++){
+     const r=floor((rx+.34)*sqrt(1-(j/(ry+.24))**2))
+     rect(x-r,y+j,2*r+1,1,c)
+   }
+ }
+ function line(x,y,u,v,r,c){
+   const n=max(1,ceil(max(abs(x-u),abs(y-v))))
+   for(let j=0;j<=n;j++){
+     const a=x+(u-x)*j/n,b=y+(v-y)*j/n
+     if(r)oval(a,b,r,r,c)
+     else rect(a,b,1,1,c)
+   }
+ }
+ const dot=(p,r,c)=>oval(...pos(p),r,r,c)
+ const stroke=(p,q,r,c)=>line(...pos(p),...pos(q),r,c)
+ function tube(p,q,r,c){
+   const [x,y]=pos(p),[u,v]=pos(q)
+   line(x,y,u,v,r,ink)
+   line(x,y,u,v,r-1,dark(c,.22))
+   if(r>1)line(x-.75,y-.75,u-.75,v-.75,r-2,c)
+   if(r>=3)line(x-1,y-1,u-1,v-1,r-3,lit(c,.28))
+ }
+ function wheel(x){
+   const at=(t,r=1)=>[x+9.6*r*cos(t),11+11*r*sin(t)]
+   const center=[x,11]
+   for(let i=0;i<6;i++)stroke(center,at(tau*i/6-roll,.86),0,i%2?steel:0x97a8b7)
+   for(let i=0;i<96;i++){
+     const t=i*tau/96
+     dot(at(t,.94),1,ink)
+   }
+   for(let i=0;i<96;i++){
+     const t=i*tau/96
+     dot(at(t,.80),0,i>43&&i<78?silver:steel)
+     if(i>9&&i<39)dot(at(t),0,slate)
+   }
+   // Twin wheel reflectors repeat every half turn. The tire travels one
+   // circumference per revolution at the game's 736-unit block length.
+   for(const a of [0,Math.PI]){
+     const p=at(a-roll,.71)
+     dot(p,1,0xd37922);dot(p,0,0xffdf80)
+   }
+   dot(center,2,ink);dot(center,1,silver);dot(center,0,slate)
+   if(kind===1||kind===3)for(let i=0;i<33;i++){
+     const p=at(.55+i*.07,1.06)
+     dot(p,0,lit(paint))
+   }
+ }
+ const seat=[-5,26],crank=[0,10],stem=[11,24],fork=[13,18],rear=[-15,11],front=[15,11]
+ const hip=[-4+rest*3,28-rest*2]
+ const sway=riding?sin(angle)*.72:rest
+ const rise=riding?cos(2*angle)*.57:launch?(1-rest)*1.4:0
+ const shoulder=[(kind===2?5:kind===3?1:3)-rest*2,42+rise+rest*2,sway]
+ const bars=[13,kind===3?33:31]
+ function leg(side){
+   const near=side>0,lower=near?rest:0
+   const cloth=near?pants:dark(pants,.37),k=side*3
+   const pedal=[-side*sin(angle)*4.7,10-side*cos(angle)*5,k]
+   const ankle=[pedal[0]-1.5+lower*1.5,pedal[1]+2.2-lower*4.75,k+lower*5]
+   const h=[...hip,k*.83],dx=ankle[0]-h[0],dh=ankle[1]-h[1],d=hypot(dx,dh)
+   // Two equal leg segments share a flexible knee. Keep it forward of
+   // the crank and rotate the thigh as the planted foot takes the weight.
+   const bend=sqrt(max(0,12.5**2-d*d*.25))/d
+   const knee=[h[0]+dx*.5-dh*bend,h[1]+dh*.5+dx*bend,k+lower*2]
+   const toe=[ankle[0]+4,ankle[1]-1,ankle[2]]
+   stroke(crank,pedal,1,slate);stroke(crank,pedal,0,silver)
+   stroke([pedal[0]-2,pedal[1],k],[pedal[0]+2,pedal[1],k],1,rubber)
+   tube(h,knee,3,cloth)
+   tube(knee,ankle,2,kind===2?skin:cloth)
+   stroke([ankle[0],ankle[1]+1,ankle[2]],[ankle[0],ankle[1]+3,ankle[2]],1,near?white:steel)
+   tube(ankle,toe,2,kind===1?0x95553a:near?white:silver)
+   const [x,y]=pos(ankle)
+   rect(x-1,y,2,1,paint)
+ }
+ function arm(side){
+   const near=side>0,shirt=near?coat:dark(coat,.34)
+   const p=[shoulder[0],shoulder[1],shoulder[2]+side*5]
+   const q=[bars[0],bars[1]+.7,side*7]
+   const elbow=[p[0]+(q[0]-p[0])*.33,p[1]+(q[1]-p[1])*.67,side*6]
+   tube(p,elbow,3,shirt)
+   tube(elbow,q,2,kind===2||kind===0?skin:shirt)
+   const [a,b]=pos(elbow)
+   rect(a-2,b-2,4,1,kind===2?0xff9870:near?white:silver)
+   dot(q,2,rubber);dot(q,1,near?slate:0x393d53)
+   dot([q[0]+1,q[1],q[2]],0,near?lit(skin):skin)
+ }
+ function head(){
+   const [x,y]=pos([shoulder[0]+2,shoulder[1]+10,shoulder[2]])
+   const R=(a,b,w,h,c)=>rect(x+a,y+b,w,h,c)
+   const O=(a,b,w,h,c)=>oval(x+a,y+b,w,h,c)
+   if(kind===3){
+     const end=[x-dir*11,y+10+round(sway)]
+     line(x-dir*5,y+1,...end,3,ink);line(x-dir*5,y+1,...end,2,hair)
+     line(x-dir*6,y+1,end[0],end[1]-2,0,lit(hair))
+     R(-dir*7-2,2,4,2,helm)
+   }
+   O(0,0,8,8,ink);O(0,0,7,7,dark(hair,.28))
+   O(-2,-1,5,6,hair)
+   if(!rev||glance){
+     const shift=rev?-8:glance?-3:-1
+     O(3+shift,2,6,6,ink);O(3+shift,2,5,5,dark(skin,.23))
+     O(4+shift,1,5,4,skin);R(2+shift,5,5,2,skin)
+     R(7+shift,2,2,2,skin)
+     R(5+shift,5,2,1,dark(skin,.54))
+     const strap=rev?-2:shift
+     line(x+strap,y,x+strap+(rev?-2:3),y+6,0,ink)
+     O(strap-dir,2,1,2,skin);R(strap-dir,2,1,1,dark(skin,.4))
+   }else{
+     R(-6,0,3,5,hair);R(-4,3,3,3,hair)
+     R(-3,5,6,2,dark(hair))
+     O(-7,2,1,2,skin);R(-7,2,1,1,dark(skin,.4))
+   }
+   // Vented shell, sunlit crown, visor and a small rear reflector.
+   O(0,-6,9,6,ink);O(0,-6,8,5,dark(helm,.28));O(-1,-7,7,4,helm)
+   R(-5,-10,7,2,lit(helm,.47));R(-5,-10,3,1,white)
+   if(kind===0||kind===2){
+     for(let i of [-4,1]){R(i,-7,3,1,ink);R(i+1,-8,2,1,dark(helm,.48))}
+     R(-8,-3,17,1,kind===2?0x2760aa:white)
+   }else{
+     R(-8,-5,16,2,lit(helm,.6));R(-8,-3,16,1,helm)
+     R(-5,-8,2,1,dark(helm,.47));R(-2,-8,2,1,dark(helm,.47))
+   }
+   R(-7,-2,15,1,rubber)
+   if(rev){R(2,-4,5,2,white);R(3,-4,3,1,0xe14d3e)}
+   else {R(7,-3,4,2,ink);R(7,-3,3,1,helm)}
+   if(!rev||glance){
+     const x0=rev?-7:glance?0:2
+     R(x0,1,2,blink?1:3,ink)
+     if(!rev)R(x0+5,1,1,blink?1:3,ink)
+     if(kind===2){
+       R(x0-1,0,8,3,ink);R(x0,0,3,2,0x478bad);R(x0+1,0,2,1,0xa7f4fe)
+     }
+   }
+ }
+ wheel(-15);wheel(15);leg(-1)
+ stroke([-15,9],[0,7],0,slate);stroke([-15,13],[0,13],0,silver)
+ for(const [p,q] of [[rear,seat],[rear,crank],[crank,seat],[crank,fork],[stem,front],[kind===3?[-2,15]:seat,stem]]){
+   tube(p,q,1,paint);stroke(p,q,0,paint)
+ }
+ tube(seat,[-6,28],1,steel);stroke([-9,27],[-2,27],1,rubber)
+ dot(crank,3,ink);dot(crank,2,silver);dot(crank,1,slate)
+ if(kind===1){
+   tube([-14,11],[-20,24],1,steel)
+   stroke([-23,24],[-8,24],1,slate)
+   for(let i=-5;i<=5;i++){
+     const [x,y]=pos([-16+i,24,4])
+     rect(x,y-2,1,12,ink)
+     if(abs(i)===5)continue
+     rect(x,y-1,1,10,dark(pack))
+     rect(x,y-1,1,4,pack);rect(x,y-1,1,1,lit(pack))
+     if(abs(i)<3)rect(x,y+2,1,1,white)
+     if(abs(i)===3)rect(x,y+2,1,4,rubber)
+   }
+ }
+ stroke(stem,bars,1,slate);stroke(stem,bars,0,silver)
+ stroke([...bars,-8],[...bars,8],1,ink)
+ stroke([...bars,-5],[...bars,5],0,silver)
+ stroke([10,21,2],[13,bars[1],4],0,steel)
+ if(kind===3){
+   const [x,y]=pos([18,27])
+   rect(x-6,y-4,13,9,ink);rect(x-5,y-3,11,7,dark(pack))
+   for(let i of [-3,-1,1,3])rect(x+i,y-3,1,6,pack)
+   rect(x-6,y-4,13,2,lit(pack,.35))
+   for(let i of [-4,-1,2,4]){
+     oval(x+i,y-6+abs(i)%2,2,2,0x366049)
+     oval(x+i,y-7+abs(i)%2,1,1,i<0?0xff9869:0xffcf61)
+   }
+ }
+ dot([15,26],2,ink);dot([15,26],1,neon|0xffe99d)
+ dot([-10,25],1,neon|0xf53641)
+ arm(-1)
+ tube(hip,shoulder,7,coat)
+ const [cx,cy]=pos(shoulder),[hx,hy]=pos(hip)
+ line(cx+dir*3,cy-1,hx+dir*3,hy-2,0,lit(coat,.48))
+ line(hx-5,hy-3,hx+4,hy-2,1,dark(coat,.34))
+ leg(1)
+ stroke(shoulder,[shoulder[0]+1,shoulder[1]+6,shoulder[2]],3,dark(skin,.24))
+ if(kind===0||kind===2){
+   const px=cx-dir*8,py=cy+3-dir*3
+   if(kind===2){
+     for(let i=-9;i<=9;i++){
+       const z=round(abs(i)*.5),x=px+i,y=py-z
+       rect(x,y+2*z-12,1,23-2*z,ink)
+       if(abs(i)===9)continue
+       rect(x,y+2*z-11,1,10-2*z,lit(pack,.35))
+       rect(x,y-1,1,11,i<0?pack:dark(pack,.33))
+       rect(x,y-1,1,1,lit(pack,.08));rect(x,y+7,1,1,white)
+     }
+     rect(px-6,py,4,2,white);rect(px-5,py+2,2,2,white)
+   }else{
+     line(px+dir,py-4,px-dir*2,py+5,6,ink)
+     line(px+dir,py-4,px-dir*2,py+5,5,dark(pack,.36))
+     line(px+dir-1,py-5,px-dir*2-1,py+4,4,pack)
+     rect(px-4,py-7,5,1,lit(pack));rect(px-3,py-2,6,1,rubber)
+     rect(px-3-dir*2,py+2,7,3,dark(pack,.42))
+     rect(px-2-dir*2,py+3,5,1,white)
+   }
+   if(!rev)line(cx-5,cy-3,hx,hy-4,1,rubber)
+ }
+ arm(1)
+ head()
+ return cell
+}
+const cache=new Map()
+function get(kind,rev,index){
+ const key=(2*kind+rev)*27+index
+ if(cache.has(key))return cache.get(key)
+ const data=draw(kind,rev,index),map=new Uint16Array(data.length)
+ for(let i=0;i<data.length;i++){
+   const c=data[i]
+   if(!c)continue
+   const x=i%W,y=floor(i/W)
+   map[i]=max(0,round(Y-y+(x-X)/2))|((c>>>24)<<8)
+   data[i]=color(c)
+ }
+ const sprite={data,map,x:X,y:Y,w:W,h:H}
+ cache.set(key,sprite)
+ return sprite
+}
+return {get}
+})()
 const Fleet=(()=>{
 const {seed,r,int,pick,clamp,rgb,mix,dark,lit,bulb,neon,cold,wave,ink,wstate,init,plot,proj,dot,poly,face,line,flat,wall,box,ellipse,disk,cyl,shade,sprite,letters,label,tau}=Pixel
 const {sin,cos,PI,abs,min,max,floor,round,ceil,sqrt}=Math
@@ -268,97 +519,6 @@ function transit(train,reverse,coach=false){
  }
  if(coach)g.panel(0,4,d,h-2,ink)
 }
-function cycle(rev,frame){
- // Side-on bicycle coordinates: distance along the road, height, lateral offset.
- const dir=rev?-1:1,t=frame*tau/8
- const project=([x,h,k=0])=>[dir*x-k,(dir*x+k)/2-h]
- const dot=(x,y,c)=>plot(x,y,110,c)
- function disk(p,w,h,c){
-   const [x,y]=project(p)
-   for(let j=-h;j<=h;j++){
-     const m=floor((w+.35)*sqrt(1-(j/(h+.28))**2))
-     for(let i=-m;i<=m;i++)dot(x+i,y+j,c)
-   }
- }
- function stroke(p,q,r,c){
-   const [x,y]=project(p),[u,v]=project(q),steps=max(1,ceil(max(abs(x-u),abs(y-v))))
-   for(let i=0;i<=steps;i++){
-     const a=x+(u-x)*i/steps,b=y+(v-y)*i/steps
-     for(let k=-r;k<=r;k++)for(let j=-r;j<=r;j++)if(k*k+j*j<=r*r+.15)dot(a+k,b+j,c)
-   }
- }
- const white=0xfff5db,metal=0x9cb4bb,steel=0x596c84,rubber=0x2b293d
- const framePaint=rev?0x3ad5c9:0xff5f38,skin=rev?0xb36b44:0xf7b476
- const jersey=rev?0x2a8baf:0xe5922a,panel=rev?0x62c4cb:0xffcf54
- const front=[15,10],rear=[-15,10],seat=[-5,24],pedal=[0,10],stem=[11,21]
- // Spokes, rim, tires and a rotating reflector. The wheel is sheared into
- // the road's projection while the helmet stays round.
- for(const [x] of [rear,front]){
-    for(let i=0;i<6;i++){
-      const a=t*.5+i*tau/6
-      stroke([x,10],[x+cos(a)*8,10+sin(a)*8.5],0,0x718396)
-    }
-    for(const [r,c] of [[10,rubber],[9,rubber],[8,metal]]){
-      for(let j=0;j<100;j++){
-        const b=tau*j/100
-        const [u,v]=project([x+r*.91*cos(b),10+r*sin(b)])
-        dot(u,v,c)
-      }
-    }
-    disk([x,10],2,2,steel);disk([x,10],1,1,white)
-    disk([x+cos(t*.75)*7,10+sin(t*.75)*7],1,1,0xffb738)
- }
- const bob=sin(2*t)*.6
- function leg(d){
-   const hip=[-4,26+bob,d*2.5],ankle=[-1+d*cos(t)*4,12-d*sin(t)*4,d*3.2]
-   const dx=ankle[0]-hip[0],dy=ankle[1]-hip[1],len=Math.hypot(dx,dy)
-   const bend=sqrt(max(0,10.7**2-len*len*.25))
-   const knee=[hip[0]+dx/2-dy/len*bend,hip[1]+dy/2+dx/len*bend,3*d]
-   const toe=[ankle[0]+4,ankle[1]-1.3,ankle[2]]
-   stroke(hip,knee,3,ink);stroke(knee,ankle,2,ink)
-   stroke(hip,knee,2,d<0?0x334259:0x485c7c)
-   stroke(knee,ankle,1,d<0?0x334259:0x577699)
-   stroke(ankle,toe,2,rubber);stroke(ankle,toe,1,d<0?metal:white)
-   stroke(pedal,[toe[0]-2,toe[1]-1,d*2],0,steel)
- }
- leg(-1)
- for(const [p,q] of [[rear,seat],[rear,pedal],[pedal,seat],[seat,stem],[pedal,stem],[stem,front]]){
-   stroke(p,q,1,ink);stroke(p,q,0,framePaint)
- }
- stroke(seat,[-6,27],1,steel);stroke([-9,27],[-2,27],1,ink)
- disk(pedal,3,3,rubber);disk(pedal,2,2,metal);disk(pedal,1,1,ink)
- stroke(stem,[13,30],1,steel)
- stroke([13,30,-6],[13,30,6],1,rubber)
- disk([15,28],1,1,neon|0xffefa1);disk([-8,24],1,1,neon|0xe83a39)
- const shoulder=[3,38+bob],hand=[13,30,5]
- stroke([3,38,-3],[12,30,-5],3,ink)
- stroke([3,38,-3],[12,30,-5],2,jersey)
- disk([13,30,-5],2,2,rubber)
- stroke([13,30,-6],[13,30,-2],1,steel)
- stroke([-4,28],shoulder,6,ink);stroke([-4,28],shoulder,5,jersey)
- stroke([-2,31],[4,38+bob],3,panel)
- stroke([-7,30],[-2,40+bob],4,ink)
- stroke([-7,30],[-2,40+bob],3,rev?0xbd503b:0x346780)
- stroke([-7,32],[-4,38+bob],1,rev?0xe68146:0x5293a4)
- stroke([-6,34,2],[-4,34,3],0,white)
- leg(1)
- stroke([5,39+bob,3],[7,32,4],3,ink);stroke([7,32,4],hand,2,ink)
- stroke([5,39+bob,3],[7,32,4],2,jersey);stroke([7,32,4],hand,1,skin)
- disk(hand,1,1,rubber)
- const n=47+bob
- stroke([5,40+bob],[6,n-1],2,skin)
- disk([7,n],6,7,ink);disk([7,n],5,6,0x603e37)
- disk([9,n-1,1],4,5,skin);disk([6,n-1,3],1,2,skin)
- if(!rev){
-   stroke([7,n+1],[13,n],1,0x252a41)
-   stroke([10,n+1],[12,n+1],0,0x95e0fb)
-   disk([13,n-2],1,1,skin);stroke([10,n-4],[11,n-4],0,0x873a32)
- }else disk([6,n],5,5,0x593231)
- disk([7,n+4],7,5,ink);disk([7,n+4],6,4,rev?0xf09d2d:0xed5741)
- disk([6,n+6],5,2,white)
- for(let k of [-1,2])stroke([6+k,n+7],[7+k,n+5],0,steel)
- stroke([2,n+4],[14,n+3],1,rubber);stroke([2,n+5],[13,n+4],0,white)
-}
 function generate(all){
  function save(name,fn){
   const W=370,H=270,X=W/2,Y=185
@@ -371,12 +531,10 @@ function generate(all){
     const i=x+y*W,p=(y-t)*width+x-l
     if(!pic[i])continue
     data[p]=color(!pic[i+1]||!pic[i-1]||!pic[i+W]||!pic[i-W]?0x252940:pic[i])
-    const elev=name.startsWith('bike')?max(0,round(Y-y+(x-X)/2)):Z[i]
-    map[p]=elev|((pic[i]>>>24)<<8)
+    map[p]=Z[i]|((pic[i]>>>24)<<8)
   }
   all[name]={x:X-l,y:Y-t,w:width,h:height,data,map}
  }
- for(let j=0;j<16;j++)save('bike'+j,()=>cycle(j>=8,j%8))
  const colors=[0xf8f3e5,0xef443e,0x3683d2,0xfcb536,0x227a80,0x504d68,0xf9eede,0xbcced6,0xa5d0c8,0xfe7c42,0x354976,0xe8e3e0]
  for(let rev of [0,1]){
   colors.forEach((c,i)=>save('c'+(i+12*rev),()=>car(c,rev,i)))
@@ -388,5 +546,5 @@ function generate(all){
   })
  }
 }
-return {generate,cycle,transit}
+return {generate,transit}
 })()

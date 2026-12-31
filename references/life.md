@@ -8,6 +8,26 @@
 - Give each tree a stable seed. Build roots, trunk, branches and a canopy of varying density. Match local species and season. Check the final composite for blocked signs, entrances, bridgeheads and sculptures. Define vehicle types by axles, wheel arches, overhangs, beltline, roof and glazing. Recompute lights, lit faces, plates and wheel occlusion after turns.
 - Share an elevation model among terrain, water and paths. Start bridges with shoreline and abutments, then add ramps, beams, piers, deck, railings and joints. Clip ripples to visible water. Sample one deck height curve under every pedestrian. Leave space below for boats, roads and shadows on separate layers.
 
+## Learn motion from a reference
+
+Sample the supplied footage at normal speed and step through the changes of support. Note what stays still, what leads the movement and what follows. For a rider stopping, track the wheel contact, hips, pedal and supporting shoe separately. For a passenger boarding, track the ticket holder, the gap at the rail and the relative heights of the three walking surfaces. Use the local city's vehicles, clothing and signs. Keep the reference clip out of generated assets.
+
+Save a matching camera and simulation time before changing the scene. If the figure reads poorly, check its native cell, the projected height on screen and the final depth-tested pixels. A crisp cell can lose its hands to the foreground, a scaled blit or a wrong pivot. Compare a short sequence after the fix. A single flattering frame can hide a sliding foot or a disappearing bag.
+
+## Draw a person who can turn
+
+- At the Studio scale of roughly 55–60 pixels, get the head, shoulder slope, hips and shoe lengths readable first. Draw the brow, cheek, chin and ear separately in front, three-quarter and profile views. Show the nape on the back view. Keep a consistent light source across all eight headings. Vary hair silhouette, skin value, garment cut, shoes and carried items independently. Test light cuffs against glass and dark hair against night windows.
+- Pin the feet to the walking plane. Use distance along the route for stride phase and the simulation clock for blinking and breathing. A planted heel rolls toward the toe while the opposite knee bends. Move the pelvis slightly over the support foot and swing the far arm forward. Let only the free end of a ponytail or scarf lag the turn. Freeze the gait at a wait.
+- Stage a greeting as hand lift, wrist rotation, brief hold and return. Anchor the fingers to the moving wrist. Remove the fixed hand from the underlying pose. In the Shibuya portrait, an old V sign hung in midair as the hand lowered. An eight-neighbor flood fill of the opaque silhouette caught the detached pixels. Use this check for connected poses and exempt intentional gaps such as thrown objects.
+- For a photo, keep the lens aimed at the subject while both hands meet the camera. Give neighboring people different phases. Place a bag in the same hand when the body turns and let the torso hide it on the far side.
+- To sit, turn toward the seat, back up, flex knees and hips, then settle on the cushion. In Studio the foot anchor is at row 58 and the seated hip is near row 45. A 13-pixel seat lift aligns them. Rotate seat, feet and torso together on a vehicle. Draw a glance by moving the head relative to the torso. Check the near armrest, far shoulder and heel from both sides. Reverse the transfer before walking out.
+
+## Bicycles and similar vehicles
+
+Work from the wheelbase and the rider's contact points. Anchor both tires, saddle and grips. Place opposite pedals half a revolution apart and solve hip–knee–ankle reach for each pedal. Bend the near and far knee forward. Account for spoke rotation, chain side, shadows and depth when reversing direction. Test narrow clearances with a basket or delivery box attached.
+
+Studio keeps the rider's outfit and equipment across block boundaries. The first 16 frames span a crank revolution. Braking shifts weight off the saddle in frames 16–19. Frames 20–22 plant a shoe and glance at the signal. Frames 23–26 lift the foot and push away. Use route progress to drive cadence, speed and braking for transitions, and elapsed time for the glance. Keep pedals still at red. Match cadence and traffic rules to local vehicles.
+
 ## People and facilities
 
 - Map standing areas, walkable edges, exclusions, crossing phases and safe waits. Distribute people by location and time. Avoid repeating outfits close together. Tie identity to a route and trip so it persists through panning, culling, turns and store visits. Drive gait by distance, blinks and pauses by elapsed time. Slow and change supporting feet before reversing.

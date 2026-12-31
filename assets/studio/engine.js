@@ -59,7 +59,7 @@ async function loadFleet(){
 const poses=new Map()
 function poseSprite(id,row,frame){
  id=mod(id,People.count)
- const key=(id*12+row)*12+frame
+ const key=(id*15+row)*12+frame
  if(poses.has(key))return poses.get(key)
  const data=People.pose(id,row,frame,CITY.wardrobe?.[id])
  for(let i=0;i<data.length;i++)if(data[i])data[i]=color(data[i])
@@ -269,6 +269,11 @@ function walkingShadow(sprite,u,v,x,y,z,flip,amount=1){
  }
 }
 const crowd=[]
+// Raise the forearm, wave twice and lower the hand before turning away.
+function wavePose(progress){
+ return [0,1,2,3,2,3,2,1,0][clamp(floor(progress*9),0,8)]
+}
+
 function person(a,b,z,id,row,frame,flip=false,idle=false,walker=null,visitor=null){
  actor(a,b,z,(x,y,z)=>{
    if(!offline&&!visitor?.inside)crowd.push({x,y,walker})
@@ -277,7 +282,8 @@ function person(a,b,z,id,row,frame,flip=false,idle=false,walker=null,visitor=nul
      row=mod(time+id*2.23,4.3)<.14?9:8
    }
    let s=poseSprite(id,row,frame),u=0,v=0,warm=localLight(x,y,z)
-   if(!visitor?.inside&&row<10)probe("person",s,x,y,32,58)
+   if(walker?.seated)probe("seated",s,x,y,32,58)
+   else if(!visitor?.inside&&row<10)probe("person",s,x,y,32,58)
    if(visitor&&mood===2)warm=min(.92,warm+.65*visitor.light)
    if(walker&&!visitor?.inside)walker.pose={s,u,v,x,y,z,flip}
    if(row!==10&&!visitor?.inside){
@@ -502,7 +508,7 @@ function people(t){
    const gest=mod(t+id,14)
    if(gest<1.4)person(a-12,b+8,z,id,11,id%2?0:3,false,true)
    else person(a-12,b+8,z,id,1,0,false,true)
-   if(gest>6&&gest<7.3)person(a+12,b-8,z,id+3,11,2,true,true)
+   if(gest>6&&gest<7.3)person(a+12,b-8,z,id+3,14,wavePose((gest-6)/1.3),true,true)
    else person(a+12,b-8,z,id+3,7,0,false,true)
  }
  for(let [a,b,z,id,role,flip] of CITY.locals||[]){
@@ -667,19 +673,29 @@ function bikes(t){
     if(mod(i-step*dir+lane+side,3)!==0)continue
     let u=lane*S+(side?-1:1)*dir*68*(CITY.leftTraffic?-1:1)
     const id=lane*17+side*29+(i-step*dir)*11
-    const {progress,stop}=trafficMotion(d,id,'bike')
+    const {progress,speed,braking,stop}=trafficMotion(d,id,'bike')
     let k=i*S+dir*(-stop+progress*S)
     if(k<36||k>(side?rows:cols)*S-36||!onStreet(side,lane,floor(k/S)))continue
     if(d>1.17&&d<2.42&&mod(lane+i+step,3)===0)emit('bike',side?u:k,side?k:u,2,1,lane+side*20)
-    // A whole number of pedal revolutions per block keeps both feet in
-    // place during the red light and across the cycle boundary.
-    let f=mod(floor(progress*88)+id,8)
+    // Eight pedal revolutions per block. End on the low pedal so the
+    // rider can slide off it onto the pavement, then push off again.
+    let f=round(progress*128)%16
+    if(speed===0){
+      const glance=d-11.47+mod(id,5)*.072
+      f=abs(glance)<.18?21:glance>.21&&glance<.32?22:20
+    }else if(speed<.21){
+      const shift=min(3,floor(speed/.0525))
+      f=braking?19-shift:23+shift
+    }
     actor(side?u:k,side?k:u,2,(x,y,z)=>{
-      const slope=side?-1:1
+      const s=Riders.get(mod(id,4),rev,f),slope=side?-1:1
+      probe("rider",s,x,y,s.x,s.y,!!side)
+      walkingShadow(s,0,s.y-58,x,y,z,!!side,.72)
       for(let w of [-15,15])blob(x+w*slope,y+w*.5,z,7,3,.34)
-      blob(x+4,y+2,z,12,5,.21)
-      if(mood===2)roadLights(x,y,side,rev,false,false,true)
-      blit(sprites['bike'+(f+rev*8)],x,y,z,!!side)
+      blob(x,y+1,z,12,4,.19)
+      if(f>=19&&f<=23)blob(x-8*slope,y+4,z,5,2,.36)
+      if(mood===2)roadLights(x,y,side,rev,false,braking,true)
+      blit(s,x,y,z,!!side)
     })
    }
  }
@@ -1303,7 +1319,13 @@ function birds(t){
  }
 }
 const harbor=Harbor
-function hullFace(points,c,kind=0,light=1){
+// Record only the ship faces that pass the depth test. The pier gate uses
+// the same rasterizer but stays on shore. Zero means no ship at this pixel.
+let ferryDepth=null
+function shipFace(points,c,kind,light){
+ hullFace(points,c,kind,light,ferryDepth)
+}
+function hullFace(points,c,kind=0,light=1,pick=null){
  const q=points.map(([a,b,z])=>[a-b-L,(a+b)*.5-z-T,z])
  const tint=rgba((c>>16)*light,(c>>8&255)*light,(c&255)*light)
  const col=mood?shade(tint,mood,kind):tint
@@ -1321,7 +1343,50 @@ function hullFace(points,c,kind=0,light=1){
    const x0=max(0,Math.ceil(l)),end=min(W,Math.ceil(r))
    for(let x=x0,i=W*y+x0;x<end;x++,i++){
      const z=round(lz+(rz-lz)*(x-l)/(r-l))
-     if(depth[i]<=z){depth[i]=z;pixels[i]=col}
+     if(depth[i]<=z){
+       depth[i]=z;pixels[i]=col
+       if(pick)pick[i]=z+1
+     }
+   }
+ }
+}
+// A ticket follows the same visitor through the short walk inside the
+// cabin. The boarding queue and observation deck never draw a second copy.
+function ferryRider(p){
+ if(offline)return null
+ const {a,b,z,id,row,step,waiting,inside}=p
+ const x=a-b,y=(a+b)/2-z-29,u=round(x-L),v=round(y-T)
+ const open=!inside&&u>=12&&u<W-12&&v>=29&&v<H-24&&heights[v*W+u]<z+32
+ const walker={key:'ferry:'+id,id,x,y,open,row,step,stop:waiting||p.stop,seated:p.sit>=.75,inside:inside?'Ferry cabin':null}
+ walkers.push(walker)
+ return walker
+}
+function upperDeck(stops,s,t){
+ const party=harbor.deckParty(s)
+ for(const p of party){
+   const {a,b,z,id,row,step,sit}=p
+   const walker=ferryRider(p)
+   const light={dist:18*p.stairs,light:.39,inside:p.inside}
+   if(sit>=.75){
+     // The local seat is 13 pixels above the deck. Match the 45px hip
+     // anchor in the directional atlas to the cushion as the hull turns.
+     // Glances are staggered and turn outward over the rail. Keep both
+     // feet planted even when the ferry rotates through a sprite heading.
+     const glance=mod(t+id*1.17,6.7)<1.86&&sit===1
+     const blink=!glance&&mod(t+id*.43,3.9)<.13
+     const view=glance?(p.j===0?13:12):(blink?12:8)+(row>>2)
+     person(a,b,z-1,id,view,glance?row:8+(row&3),false,false,walker,light)
+   }else if(sit>.14){
+     person(a,b,z-1,id,10,7+min(row,8-row),row>4,false,walker,light)
+   }else person(a,b,z,id,row,step,false,p.stop,walker,light)
+ }
+ // A passenger disappears behind the cabin wall before climbing the
+ // stairs. Keep a camera target inside until the same person reappears.
+ if(!offline&&following?.startsWith('ferry:')&&!walkers.some(w=>w.key===following)){
+   const id=Number(following.slice(6))
+   const group=harbor.groups.findIndex(g=>g.includes(id)),outbound=mod(s.i+1,stops.length)===group
+   if(outbound||s.i===group&&s.dt<5){
+     ferryRider({id,a:s.a,b:s.b,z:52,inside:true,waiting:true,row:1,step:0})
    }
  }
 }
@@ -1332,17 +1397,21 @@ function harborLife(t){
    if(visible(a-b-L,(a+b)/2-T,260))harbor.gangway(stop===s.stop?s:{stop,ramp:0,gate:0},hullFace)
  }
  for(let p of harbor.passengers(stops,t)){
-   person(p.a,p.b,p.z,p.id,p.row,p.step,false,p.waiting,null,p)
+   const walker=ferryRider(p)
+   person(p.a,p.b,p.z,p.id,p.row,p.step,false,p.waiting,walker,p)
    if(!p.waiting&&!p.inside)emit('foot',p.a,p.b,p.z,.57,p.id+8000)
  }
  const {a,b,speed}=s,x=a-b-L,y=(a+b)*.5-T
  emit('diesel',a,b,14,.3+min(1.5,speed/129),917)
  if(s.horn)emit('horn',a,b,58,s.horn,917)
  if(s.ramp>0&&s.ramp<1)emit('gangway',s.stop[0],b-62,27,.75,917)
+ if(!visible(x,y,380))ferryDepth=null
  if(!visible(x,y,1024))return
- if(!s.moored||s.dt<2.5)water.wake(waterFrame,clock=>harbor.pose(stops,clock),t,mood)
+ if(!s.moored||s.dt<water.wakeSeconds)water.wake(waterFrame,clock=>harbor.pose(stops,clock),t,mood)
  if(!visible(x,y,380))return
- harbor.model(s,hullFace)
+ if(ferryDepth?.length===depth.length)ferryDepth.fill(0)
+ else ferryDepth=new Uint16Array(depth.length)
+ harbor.model(s,shipFace)
  water.hull(waterFrame,depth,heights,x,y,t,mood,min(1,speed/132))
  // A work light over the open door reaches the deck and gangway. Recover
  // deck coordinates from depth so it cannot spill onto the water below.
@@ -1360,10 +1429,7 @@ function harborLife(t){
      }
    }
  }
- for(let j=0;j<4;j++){
-   const [u,v]=harbor.local(s,-60+j%2*27,j<2?-21:23,97)
-   person(u,v,97,[4,11,26,31][j],mod(round(-s.heading*4/PI)+1+j*2,8),0,false,true,null,{dist:20,light:.42})
- }
+ upperDeck(stops,s,t)
 }
 function paint(){
  if(dirty)terrain()

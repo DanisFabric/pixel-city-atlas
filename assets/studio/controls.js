@@ -38,12 +38,22 @@ function labels(){
  $('follow').classList.toggle('on',!!following)
  $('follow').textContent=following?'Exit':'Follow'
 }
-function seek(id,t=0,m=0,zoom=1){
+function ferryCenter(f){
+ // Keep the people waiting to board in frame, then recenter underway.
+ const left=harbor.times[f.i+1]-harbor.times[f.i]-f.dt
+ const q=clamp(max((15-f.dt)/5,1-left/2.6),0,1)
+ return {x:f.a-f.b+79*q*q*(3-2*q),y:(f.a+f.b)/2-69}
+}
+function seek(id,t=0,m=0,zoom=1,camera){
  const p=places.find(p=>p[0]===id)
  if(!p)throw Error('Unknown location '+id)
  following=null;paused=true;time=t;mood=m;doorTouches.clear();surfaceTaps.length=0;feedings.clear();ripples.clear()
  $('stops').value=id
  Object.assign(cam,{x:p[2],y:p[3],zoom})
+ if(camera==='ferry'){
+   if(!CITY.cruise)throw Error('Ferry camera needs a cruise route')
+   Object.assign(cam,ferryCenter(harbor.pose(CITY.cruise.stops,t)))
+ }
  resize();paint();labels()
 }
 function locate(id){
@@ -63,19 +73,28 @@ function magnify(step,x=innerWidth/2,y=innerHeight/2){
 }
 function follow(key){
  following=key
- if(key){paused=false;cam.zoom=max(cam.zoom,1.85);resize()}
+ if(key){
+   paused=false
+   if(key==='@ship'){
+     const base=min(max(innerWidth/2120,innerHeight/1390,.62),1.4)
+     cam.zoom=clamp(min(innerWidth/(innerWidth<600?516:690),innerHeight/460)/base,.76,4.4)
+   }else cam.zoom=max(cam.zoom,1.85)
+   resize()
+ }
  labels()
 }
 function touch(x,y){
- const guy=walkers.find(p=>p.open&&hypot(p.x-x,p.y-y)<31)
+ let guy=null,best=28
+ for(const p of walkers)if(p.open){
+   const d=hypot(p.x-x,(p.y-y)*.78)
+   if(d<best){guy=p;best=d}
+ }
  const door=CITY.doors.find(d=>hypot(d.a-d.b-x,(d.a+d.b)/2-y-31)<40)
  if(guy)return follow(guy.key)
  if(door){touchDoor(door,time);paused=false;labels();return}
- if(CITY.cruise){
-   const f=harbor.pose(CITY.cruise.stops,time)
-   if(hypot(x-f.a+f.b,y-(f.a+f.b)/2+54)<124)return follow('@ship')
- }
- if((waterFrame.mask[round(y-T)*W+round(x-L)]&7)===4){
+ const i=floor(y-T)*W+floor(x-L)
+ if(ferryDepth?.[i]===depth[i]+1)return follow('@ship')
+ if((waterFrame.mask[i]&7)===4&&depth[i]<=heights[i]){
    const pond=CITY.water.find(([type,a,b,r])=>type==='pond'&&hypot(x-a+b,2*(y-(a+b)/2+5))<r)
    if(pond)feedPond(pond,x-pond[1]+pond[2],y-(pond[1]+pond[2])/2+5,time)
    else rippleAt(x,y,time)
@@ -110,7 +129,11 @@ function initUI(){
    else shift((p.x-x)/scale,(p.y-y)/scale)
  }
  view.onpointercancel=e=>fingers.delete(e.pointerId)
- view.onpointerup=e=>{if(!drag)touch(L+e.clientX/scale,T+e.clientY/scale);fingers.delete(e.pointerId)}
+ view.onpointerup=e=>{
+   const rect=view.getBoundingClientRect()
+   if(!drag&&fingers.has(e.pointerId))touch(L+(e.clientX-rect.left)*W/rect.width,T+(e.clientY-rect.top)*H/rect.height)
+   fingers.delete(e.pointerId)
+ }
  window.onkeydown=e=>{
    if(e.target.matches('select,button'))return
    const d={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key]
@@ -128,7 +151,8 @@ function tick(now){
    const p=walkers.find(w=>w.key===following)
    let x=p?.x,y=p?.y
    if(following==='@ship'){
-     const f=harbor.pose(CITY.cruise.stops,time);x=f.a-f.b;y=(f.a+f.b)/2-42
+     const center=ferryCenter(harbor.pose(CITY.cruise.stops,time))
+     x=center.x;y=center.y
    }
    if(x!=null){
      const move=1-Math.exp(-dt*6)

@@ -32,9 +32,13 @@ python3 "$SKILL/scripts/atlas.py" new ./my-pier --waterfront --offline
 python3 "$SKILL/scripts/atlas.py" review ./my-pier
 ```
 
-Open `my-pier/index.html` directly in a browser. Drag to pan, zoom in on the gangway, then switch to night. The fictional port of Tidewick gives you a reference for scale, motion and reflections.
+Open `my-pier/index.html` directly in a browser. Tap a passenger in the boarding line to follow them through the cabin, up the stairs and into a seat. Tap the hull to follow the ferry, or the water to make ripples. Choose **Exit** to release the camera.
 
 ![A ferry at Tidewick pier, showing the connection between deck, gangway and shore](references/pier-standard.png)
+
+The fictional port of Tidewick has a 72-second round trip. Watch how the twin wakes bend on the return leg. At Clock Market, watch a rider brake, put a foot down and push off again. See the [motion guide](references/life.md) and [ferry guide](references/water.md) to adapt these actions to another city.
+
+![A turning ferry leaves two curved trails of foam behind the stern](references/harbor-turn.png)
 
 ## Make it your own
 
