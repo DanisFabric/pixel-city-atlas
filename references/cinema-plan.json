@@ -1,0 +1,14 @@
+{
+ "engine":"studio","title":"月桂街","seed":392571,"bounds":[-2048,512,4096,2560],
+ "busLabel":"LUNA","busLine":"28","street":"LUNA","avenue":"IVY",
+ "places":[
+  {"id":"luna","name":"月神电影院","at":[1828,1978,4],"aim":[91,-162],"fiction":true,"signature":"月牙徽记、四级收分的红塔、挑出的金灯列与四扇散场门"},
+  {"id":"exit","name":"散场廊","at":[1828,2010,4],"aim":[0,-38],"fiction":true,"signature":"抱着爆米花的观众陆续出门，在人行道上分流"},
+  {"id":"vinyl","name":"唱片行","at":[2558,2046,4],"aim":[30,-90],"fiction":true,"signature":"墨绿尖顶的小店与窗上金标黑胶"}
+ ],
+ "checks":[
+  {"place":"luna","time":2,"zoom":1.48,"expect":["person","car","door"]},
+  {"place":"exit","time":1.9,"zoom":3.4,"expect":["person","door","motion"]},
+  {"place":"vinyl","time":7,"zoom":2.3,"expect":["person","door","car"]}
+ ]
+}

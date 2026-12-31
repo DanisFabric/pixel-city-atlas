@@ -1,0 +1,141 @@
+#!/usr/bin/env node
+// Optional screenshot pass for a trusted local project made with the offline kit.
+// Resolve Playwright from the project or NODE_PATH, so the skill stays portable.
+'use strict'
+const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url')
+const need=(v,message)=>{if(!v)throw new Error(message)}
+async function main(){
+ const [src,out,when='1.86']=process.argv.slice(2)
+ need(src && out && Number.isFinite(+when),'Usage: node capture.cjs PROJECT NEW_OUTPUT_DIRECTORY [SECONDS]')
+ const root=path.resolve(src),target=path.resolve(out)
+ const url=pathToFileURL(path.join(root,'index.html')).href
+ const data=JSON.parse(fs.readFileSync(path.join(root,'plan.json'),'utf8'))
+ const {chromium}=require(require.resolve('playwright',{paths:[root,process.cwd(),__dirname]}))
+ const options={headless:true}
+ if(process.env.CHROME)options.executablePath=process.env.CHROME
+ fs.mkdirSync(target)
+ const browser=await chromium.launch(options)
+ try{
+   const page=await browser.newPage({viewport:{width:1280,height:800}})
+   const errors=[],files=[]
+   page.on('pageerror',e=>errors.push(e.message))
+   await page.route(/^https?:/,route=>{errors.push('Network request '+route.request().url());return route.abort()})
+   await page.goto(url)
+   need(!errors.length,errors.join('\n'))
+   await page.waitForFunction(()=>typeof atlas!=='undefined'&&!!atlas.seek,null,{timeout:20000})
+   const baked=await page.evaluate(()=>PLAN)
+   need(JSON.stringify(baked)===JSON.stringify(data),'Source plan changed. Build again before review.')
+   for(let [width,height] of [[1280,800],[390,844]]){
+     await page.setViewportSize({width,height})
+     for(let [i,p] of data.places.entries())for(let mood of [0,1,2]){
+       const file=width+'-'+String(i+1).padStart(2,'0')+'-'+['day','sunset','night'][mood]+'.png'
+       const status=await page.evaluate(([id,t,m])=>{
+         atlas.seek(id,t,m)
+         const cv=document.getElementById('view')
+         const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data
+         const colors=new Set()
+         for(let k=0;k<d.length;k+=116)colors.add(d[k]*65536+d[k+1]*256+d[k+2])
+         const clipped=Array.from(document.querySelectorAll('header,nav')).some(el=>{
+           const r=el.getBoundingClientRect()
+           return r.left<-.5 || r.right>innerWidth+.5 || r.bottom>innerHeight+.5 || r.top<-.5
+         })
+         return {count:colors.size,visible:colors.size>32,clipped,location:document.getElementById('stops').value}
+       },[p.id,+when,mood])
+       if(status.clipped||!status.visible||status.location!==p.id)errors.push(file+' '+JSON.stringify(status))
+       await page.screenshot({path:path.join(target,file)})
+       files.push({file,id:p.id,mood,time:+when})
+     }
+   }
+   const details=[]
+   if(data.engine==='studio'){
+     await page.setViewportSize({width:1366,height:800})
+     for(const [i,q] of (data.checks||[]).entries()){
+       const key='detail-'+String(i+1).padStart(2,'0')
+       const result=await page.evaluate(q=>{
+         const cv=document.getElementById('view')
+         function frame(sec){
+           atlas.seek(q.place,sec,0,q.zoom)
+           return cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data
+         }
+         const first=frame(q.time)
+         const info=atlas.inspect()
+         const next=frame(q.time+.72),repeat=frame(q.time)
+         let changed=0,unstable=0
+         for(let i=0;i<first.length;i+=4){
+           changed+=Number(first[i]!==next[i]||first[i+1]!==next[i+1]||first[i+2]!==next[i+2])
+           unstable+=Number(first[i]!==repeat[i]||first[i+1]!==repeat[i+1]||first[i+2]!==repeat[i+2])
+         }
+         return {...info,changed,unstable,state:atlas.state()}
+       },q)
+       const {sample,water,doors,ferry,passengers,changed,unstable}=result
+       const full=(k,axis,min)=>sample[k]?.score>=.7&&sample[k][axis]>=min
+       const ok={
+         person:full('person','h',47),car:full('car','w',105),bus:full('bus','w',174),
+         door:doors.length>0,water:water>500,ferry:!!ferry,passenger:passengers>0,motion:changed>64
+       }
+       if(unstable)errors.push(key+' seek drift '+unstable+' px')
+       for(const expected of q.expect)if(!ok[expected])errors.push(key+' did not show '+expected)
+       if(!ok.motion)errors.push(key+' scene did not move')
+       for(const [suffix,dt] of [['a',0],['b',.72]]){
+         if(dt)await page.evaluate(q=>atlas.seek(q.place,q.time+.72,0,q.zoom),q)
+         await page.screenshot({path:path.join(target,key+'-'+suffix+'.png')})
+       }
+       details.push({key,check:q,...result})
+     }
+   }
+   const simulation=data.engine!=='studio'?null:await page.evaluate(()=>{
+     const audit={doorSamples:0,pinched:0}
+     for(const d of CITY.doors)for(let i=0;i<300;i++){
+       const {actors,open}=visitAt(d,i/10)
+       if(actors.some(u=>Math.abs(u.dist)<3)){
+         audit.doorSamples++
+         if(open<.9)audit.pinched++
+       }
+     }
+     if(!CITY.cruise)return audit
+     const {stops}=CITY.cruise,{rim,cycle}=Harbor
+     const sea={seconds:cycle,blocked:0,crossings:0,unsafe:0,movingOpen:0}
+     audit.harbor=sea
+     for(let i=0;i<cycle*20;i++){
+       const t=i/20,s=Harbor.pose(stops,t)
+       if(s.speed>0&&(s.gate>0||s.ramp>0))sea.movingOpen++
+       for(const p of Harbor.passengers(stops,t)){
+         if(!p.crossing)continue
+         sea.crossings++
+         if(!s.moored||s.gate<.99||s.ramp<.99||s.i!==p.i)sea.unsafe++
+       }
+       // Sweep hull edges against the actual baked water mask. Out of
+       // bounds and elevated bridge surfaces require their own clearance test.
+       let blocked=false
+       for(let j=0;j<rim.length;j++){
+         const [x,y]=rim[j],[u,v]=rim[(j+1)%rim.length]
+         const count=Math.ceil(Math.hypot(x-u,y-v)/8)
+         for(let k=0;k<count;k++){
+           const [a,b]=Harbor.local(s,x+(u-x)*k/count,y+(v-y)*k/count,0)
+           const X=Math.round(a-b)-CITY.L,Y=Math.round((a+b)/2)-CITY.T
+           const tile=tiles.get(Math.floor(X/TS)+'_'+Math.floor(Y/TS))
+           if(!tile){blocked=true;continue}
+           const idx=(Y%TS)*TS+X%TS
+           if((tile.light[idx]&7)!==4&&tile.z[idx]<30)blocked=true
+         }
+       }
+       if(blocked)sea.blocked++
+     }
+     return audit
+   })
+   if(simulation?.pinched)errors.push('A visitor passed a closed door')
+   if(simulation?.harbor){
+     const s=simulation.harbor
+     if(s.blocked||s.unsafe||s.movingOpen)errors.push('Harbor clearance or boarding timing '+JSON.stringify(s))
+   }
+   const sha256=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'index.html'))).digest('hex')
+   const nb3=await page.evaluate(()=>typeof NB3!=='undefined'&&typeof NB3.unused==='function'?
+     {ids:NB3.ids(),unused:NB3.unused()}:null)
+   if(nb3?.unused.length)console.warn('NB3 imports not exercised during capture: '+nb3.unused.join(', '))
+   const report={files,details,sha256,simulation,nb3,errors}
+   fs.writeFileSync(path.join(target,'report.json'),JSON.stringify(report,null,2))
+   console.log(files.length+' views, '+details.length+' detail pairs, '+errors.length+' issues. Inspect captures in '+target)
+   need(!errors.length,errors.slice(0,5).join('\n'))
+ }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e.message);process.exitCode=1})
