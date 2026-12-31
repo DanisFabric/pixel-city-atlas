@@ -1,51 +1,51 @@
-# 用实景照片还原地标
+# Reconstructing landmarks from photographs
 
-用户说“不像”时，先保留原画面。遮住地名，把它和同一侧的实拍并排看。把差异写成能在下一张图里指出来的问题。例如“冠尖穿过手臂”“车站三个拱窗被画成一排等宽小窗”。先改最影响辨认的那一处。
+When a landmark looks wrong, save the current view. Hide its label and compare it with a photograph from the same side. Describe a discrepancy that the next screenshot can resolve, such as a crown ray crossing an arm or a station's three arched windows reduced to a row of small openings. Address the most recognizable feature first.
 
-## 用不同视角回答不同问题
+## Choose a view for each question
 
-| 要确定什么 | 优先查看 | 画之前先排除 |
+| Question | Preferred evidence | Common mistake |
 | --- | --- | --- |
-| 占地、朝向、哪面朝街 | 同年代的总平面、航拍、入口导览图 | 把附楼当主楼，把屋顶中心当入口 |
-| 高宽和分段 | 尺寸表、立面图、看得到顶部和落地处的远摄全貌 | 把基座计入雕像净高，照抄仰拍的收窄和广角的拉伸 |
-| 转角、进深、前后关系 | 相邻两面都可见的斜照或绕行视角 | 将正面纹样复制到背面，遗漏侧翼、退台和挑檐 |
-| 最容易认错的局部 | 近照与另一光照下的照片 | 把投影当洞口，把反光当固定色带，把临时广告当建筑构件 |
+| Footprint, orientation and street frontage | Site plans, aerial views and entrance maps from the same period | Treating an annex as the main building or a roof center as an entrance |
+| Proportions and vertical sections | Dimensions, elevations and a distant view showing both top and ground | Including the pedestal in the statue's height or copying perspective distortion |
+| Corners, depth and overlaps | An oblique view showing two adjacent faces or a walk around the structure | Repeating front details on the back or omitting wings, setbacks and overhangs |
+| Ambiguous details | A close view plus a second lighting condition | Reading shadows as openings, glare as paint or temporary ads as permanent features |
 
-打开图像本身。用路口、门位、文字方向或不对称构件核对镜像和拍摄侧。多张照片互相矛盾时先查年代、改造和遮挡，无法裁决的部位简化并注明。只有效果图时标明设计状态。只有正面照时不要据此声称背面已核实。
+Open the actual images. Use intersections, doors, text direction and asymmetry to detect mirroring and identify the visible side. Resolve conflicts by checking date, renovations and occlusion. Simplify unresolved parts and note the uncertainty. Label concept renderings as proposals. A front view alone leaves the rear unverified.
 
-在[地标记录](place.md)里给关键特征配上能证明它的具体图页、拍摄侧和观察结果。已有 `sources`、`observed` 可沿用。把绘制决定和未证实项另记，避免把“为了看清，放大一格”写成实测比例。
+In the [landmark record](place.md), associate each key feature with a specific image or page, viewpoint and observation. Use existing `sources` and `observed` fields where available. Record artistic decisions and unknowns separately. Enlarging a feature by one pixel for clarity is an artistic choice.
 
-## 把立面转成像素
+## Translate an elevation into pixels
 
-1. **先定分界线。** 在同一立面标出地面、檐线、退台、塔冠起点和顶点。优先用实测尺寸。近似正投影且各点共面时，可用 `(底线 y − 特征 y) / (底线 y − 顶线 y)` 估算相对高度，再乘目标像素高度。共用分界线取整，避免逐层四舍五入把误差堆到塔顶。斜拍的不同立面分别校准，再投影到场景。
-2. **缩小看轮廓和空隙。** 暂时去掉颜色、招牌和窗纹。检查尖端、缺口、拱洞、天桥下的空隙和屋脊转折。压缩高度时优先合并重复的办公层，保留行人尺度的入口和决定身份的分段。若缩小后两道拱合成一块，先调整开口间距和明暗。
-3. **顺着结构画。** 先画体块与真实开口，再画支撑、窗列和材质。钢肋沿曲面转折，柱子落到台阶，悬挑物在下方投影。装饰小到不足一像素时，用成组亮暗表现节奏。铭文不可读时用刻痕概括，避免编造可读文字。
+1. **Mark shared boundaries.** On one face, locate the ground, eaves, setbacks, base of the crown and highest point. Prefer measured dimensions. For points on the same plane in a nearly orthographic view, estimate relative height as `(baseY - featureY) / (baseY - topY)` and multiply by the target pixel height. Round shared boundaries once to prevent cumulative drift. Calibrate different faces separately before projection.
+2. **Inspect the silhouette and gaps.** Temporarily hide color, lettering and window patterns. Check tips, notches, arches, clearance below walkways and changes in the roofline. Compress repetitive office floors first. Keep human-scale entrances and distinctive sections. If two arches merge at small scale, adjust spacing and contrast.
+3. **Follow the structure.** Draw masses and openings before supports, windows and materials. Wrap steel ribs around curves, land columns on steps and cast shadows below overhangs. Suggest subpixel ornament with groups of light and dark pixels. Use engraved marks when inscriptions cannot be read.
 
-## 案例一 · 克莱斯勒大厦的塔冠
+## The Chrysler Building crown
 
-对照[纽约市地标保护委员会照片](https://www.nyc.gov/assets/lpc/downloads/pdf/presentation-materials/20200519/405-Lexington-Avenue.pdf#page=3)和[钢冠细部与建筑分析](https://smarthistory.org/van-alen-the-chrysler-building/)。旧版已有银色弧线，但塔冠下缘缺少窗列，转角鹰首看起来像方杆。
+Compare the [New York City Landmarks Preservation Commission photographs](https://www.nyc.gov/assets/lpc/downloads/pdf/presentation-materials/20200519/405-Lexington-Avenue.pdf#page=3) and [architectural study of the steel crown](https://smarthistory.org/van-alen-the-chrysler-building/). The first version had silver arcs but lacked the window rows beneath them. The corner eagles resembled square rods.
 
-![克莱斯勒大厦同机位像素图，左为旧版，右为重绘](chrysler.png)
+![Chrysler Building at a fixed camera position, original on the left and revised on the right](chrysler.png)
 
-先让七层弧面逐级收窄，脊线在转角相接。沿每段弧布置三角开口和放射状钢肋，补回下缘窗列。鹰首从转角向外伸，侧面保留喙的折线和下缘阴影。拉远看弧层能否分开，拉近看钢肋有没有跨过窗洞。
+Narrow the seven curved tiers successively and join their ridges at the corners. Place triangular openings and radiating ribs along each arc. Restore the lower window rows. Project the eagles outward, retaining each beak's angular profile and underside shadow. Check tier separation from a distance and rib clearance across windows up close.
 
-换成横向展开的车站时，改用门窗中轴和开间宽度校准。以[纽约中央车站](https://grandcentralterminal.com/commercial/)为例，从[正面照片](https://en.wikipedia.org/wiki/Grand_Central_Terminal)定位三座大拱窗、中央时钟和顶端雕塑群，从斜照判断雨棚挑出多远。回到街面看旅客进门时头顶能否被雨棚自然遮住。新地点的构件数量、排列和拍摄侧都要重新核对。
+For a horizontal station, use window axes and bay widths. At [Grand Central Terminal](https://grandcentralterminal.com/commercial/), locate the three arched windows, clock and sculpture group in a [frontal photograph](https://en.wikipedia.org/wiki/Grand_Central_Terminal). Estimate canopy depth from an oblique view. At street level the canopy should naturally hide a passenger's head on entry. Recheck counts, placement and viewpoint for every new location.
 
-## 案例二 · 自由女神像的脸
+## The face of the Statue of Liberty
 
-用[正面全身照](https://commons.wikimedia.org/wiki/File:Front_view_of_Statue_of_Liberty_%28cropped%29.jpg)定持物、重心和衣褶，用[面部近照](https://commons.wikimedia.org/wiki/File:Statue-of-Liberty-head-close-up-September-2014.jpg)看中分发卷、眉骨、鼻梁和下颌。用[美国国家公园管理局的尺寸表](https://www.nps.gov/stli/learn/historyculture/statue-statistics.htm)区分雕像、基座和整体高度。
+Use a [full frontal view](https://commons.wikimedia.org/wiki/File:Front_view_of_Statue_of_Liberty_%28cropped%29.jpg) for the objects held, center of gravity and drapery. Inspect the parted curls, brow, nose and jaw in a [close-up](https://commons.wikimedia.org/wiki/File:Statue-of-Liberty-head-close-up-September-2014.jpg). The [National Park Service dimensions](https://www.nps.gov/stli/learn/historyculture/statue-statistics.htm) distinguish the statue, pedestal and total height.
 
-![自由女神像同机位像素图，左为旧版，右为重绘](liberty.png)
+![Statue of Liberty from the same camera, before on the left and after on the right](liberty.png)
 
-- 旧版眼窝与脸颊连成一整块深色，像是脸转向了侧面。先在原生像素上定发际、眼线、鼻底、唇缝和下巴。近正面的脸可按行记录色阶，让每行相对鼻梁中线定位。这个案例最宽 23 像素，共 34 行。侧转的脸要随朝向移动中线。
-- 用眉骨下的短暗面分开双眼，留出鼻梁亮面和颧骨过渡。唇缝只占一条窄暗线，下颌投影留在颈部。换成夜景再看五官是否粘连。全身图还要核对肩、手与石板的比例。
-- 区分构件总数与当前视角的可见数。冠窗只画朝向观者的弧段，七道冠芒从冠带后伸出，举起的右臂遮住画面左侧的部分尖端。保留这种合理遮挡。静态图和实时合成都检查一次。
+- The original merged the eye sockets and cheek into a single shadow, making the face appear turned. Mark the hairline, eye line, base of nose, lips and chin at native resolution. For a nearly frontal face, anchor each row of values to the bridge of the nose. This example used 34 rows up to 23 pixels wide. Shift the centerline with the head's orientation.
+- Separate the eyes with short shadows below the brow. Preserve a lit nose bridge and intermediate cheek tones. Keep a thin lip line and place the jaw shadow on the neck. Check for merged features at night. Verify shoulders, hand and tablet against the whole figure.
+- Distinguish total features from visible ones. Draw crown windows along the visible arc. The seven rays emerge behind the band, with the raised right arm hiding some tips on the viewer's left. Preserve that occlusion in stills and live rendering.
 
-两张对比图均为像素地图的渲染结果。它们展示修正方法，实景判断以链接里的原始资料为准。
+Both comparisons show pixel map renders. Use the linked source material to judge real-world details.
 
-## 放回街区验收
+## Verify in the district
 
-- 固定世界坐标、缩放、视口、光照、模拟时刻和随机种子。分别看全貌与同一局部。若调整了取景，另留一组旧机位对照，避免把镜头拉近当作形体改善。将新版再次与实拍核对。
-- 在最终场景走过入口、雨棚、桥下或码头。检查头顶穿檐、车辆切墙、前景树遮住主体、夜灯漂移。改轮廓后同步检查通行边界、遮挡高度、交互点和光源。遇到不自然的消失，回看进入遮挡前后几帧。
-- 高瘦地标在手机上以控件之间的可见区域取景。用剩余宽高分别除以主体投影宽高，取较小倍率并留边，镜头对准可见区域中心。检查最高点、识别细节和脚下三个位置。网页可将这些点映到屏幕做命中测试，再目视排查半透明提示和画布内的遮挡。
-- 批量核实时逐项保留“实景依据、原图偏差、实际改动、复查结果、仍有的简化”。有需要再把同机位对照做成可拖动的本地页面，按地标链接原始资料。截图与交付检查见[实测清单](review.md)。
+- Fix world position, zoom, viewport, lighting, simulation time and random seed. Compare full views and matching details. If framing changed, keep an additional comparison at the old position. Check the revised version against photographs again.
+- Walk past the entrance, canopy, underpass or pier. Look for heads through roofs, vehicles through walls, trees obscuring the subject and lights drifting at night. Update collision boundaries, occlusion heights, interaction points and lights after silhouette changes. Inspect frames on either side of unexpected disappearances.
+- On phones, fit tall landmarks into the space between controls. Divide available width and height by the corresponding projected dimensions, take the smaller scale, leave a margin and center the camera on that visible space. Check the peak, identifying details and base. Hit-test their screen positions, then inspect translucent hints and canvas occlusion by eye.
+- For each landmark record evidence, original discrepancy, actual change, verification and remaining simplifications. Where useful, create a local comparison slider with source links. Follow the [review checklist](review.md) for screenshots and delivery.

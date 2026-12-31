@@ -1,46 +1,46 @@
-# 以涩谷站前为例制作密集街区
+# Building a dense station district in Shibuya
 
-街景显得粗糙时，先从一帧和一段完整动作找原因。把新旧城市的画面调到相近的人物高度。远看天际线和街道能否辨认，中看建筑如何接到地面，跟近看一个人走到街角后做什么。涩谷第一版同时缺少有进深的首层和过街后的去处，单独增加人或广告牌都解决不了。
+When a scene feels rough, inspect one frame and one complete action. Match on-screen person height between cities. From afar, look for a recognizable skyline and street layout. At midrange, inspect how buildings meet the ground. Up close, follow a person past the corner. The first Shibuya scene lacked depth at street level and destinations beyond the crossing. It needed both before more people or billboards could help.
 
-## 从出口画到街角
+## From exit to street corner
 
-- 先定时间和可走范围。这个案例表现 2025–26 年间的春季站前街区，压缩了坡度、楼层、站台和时刻表，省略施工绕行。按[当地导览](https://www.gotokyo.org/en/story/walks-and-tours/shibuya/index.html)划分片区，对照[JR 站内图](https://www.jreast.co.jp/en/e/stations/e808.html)与[东急站内图](https://www.tokyu.co.jp/railway/station_map/pdf/ty01-shibuya_2.pdf)分清铁路、站台、站口、天桥和地面。换城市或年代要重查。
-- 给每层画一张可走区域图。只有楼梯、坡道、电梯或已核实的通道才能把不同高度接起来。先放站口和主要地标的占地，再填街边小店。本次两家小店曾与 Tower Records 共用地块。检查建筑底面、挑檐、门扇净空和排队位置能发现仅比较中心点会漏掉的冲突。
-- 把道路方向和屏幕投影分开。案例用地面轴 `a` 向东、`b` 向南，地理检查矩阵为 `[[1,0],[0,-1]]`，画面仍用 `x=a-b, y=(a+b)/2-z`。手绘索引图另标北向。用实际轴向校验站点，再用门口和路沿验证是否接通。
-- 站点、特写和附近提示分开定位。道玄坂拉面摊曾因镜头离八公更近而显示八公广场。给特写单独的区域名和有效范围。高楼全貌按手机控件之间的净宽、净高取景，屋顶特写再单独对准观景台。
+- Choose a time and walkable area. This study depicts a springtime station district in 2025–26. It compresses slopes, floors, platforms and schedules and omits construction detours. Use the [local guide](https://www.gotokyo.org/en/story/walks-and-tours/shibuya/index.html) for districts. Compare [JR's station map](https://www.jreast.co.jp/en/e/stations/e808.html) with [Tokyu's plan](https://www.tokyu.co.jp/railway/station_map/pdf/ty01-shibuya_2.pdf) for tracks, platforms, exits, overpasses and ground level. Recheck other places and dates.
+- Draw walkable space for each level. Link heights only by stairs, ramps, elevators or verified passageways. Place exits and major footprints before small shops. Two stores originally occupied the same parcel as Tower Records. Test footprints, eaves, door clearance and queue space to catch conflicts a center-point check misses.
+- Separate ground bearings from screen projection. This study points a east and b south, uses `[[1,0],[0,-1]]` for geography and still renders with `x=a-b, y=(a+b)/2-z`. Mark north on a hand-drawn index. Verify stops against actual axes, then check continuity at thresholds and curbs.
+- Locate stops, close-ups and nearby hints separately. A Dogenzaka ramen stall once displayed Hachiko Square because the camera was closer to Hachiko. Give close-ups their own area name and range. Frame a full tower inside the usable width and height between phone controls. Target its observation deck separately.
 
-## 把店面画到有人可用
+## Make storefronts usable
 
-| 画面症状 | 这次采用的处理 | 回看哪里 |
+| Symptom | Treatment in this scene | Inspect |
 | --- | --- | --- |
-| 每栋楼都像贴了一块屏的盒子 | QFRONT 分出街角折面、书架、店门、二层咖啡座和玻璃竖框。[MAGNET](https://magnetbyshibuya109.jp/floor/) 用转角立面、围栏、露台桌椅区分 | 关闭广告后还认得出建筑，顾客与窗框有前后关系 |
-| 塔楼辨不出身份 | SHIBUYA109 的字带和海报沿圆筒转折。Hikarie 保留退台和浅色竖向结构，Scramble Square 用竖肋、玻璃边缘和屋顶轮廓 | 缩小看剪影，放大看标牌有无穿过转角，楼梯是否真正接到步道 |
-| 看着热闹却找不到入口 | 从路沿连到盲道、门槛、灯笼、柜台和等候区。先放朝向正确的店员、客人和可接触的物件，再定雨棚高度 | 人的手能碰到设备，座位面向柜台，前景遮挡仍能读出动作 |
+| Every building looks like a box with a screen | Give QFRONT a folded corner, shelves, doors, second-floor cafe and vertical mullions. Distinguish [MAGNET](https://magnetbyshibuya109.jp/floor/) with its corner facade, rails and terrace furniture. | Hide advertising. Check recognition and depth between customers and window frames. |
+| Towers lack identity | Wrap SHIBUYA109 lettering and posters around its cylinder. Keep Hikarie's setbacks and pale vertical structure. Use ribs, glass edges and roof profile for Scramble Square. | Check small silhouettes, signs at corners and actual connections between stairs and walkways. |
+| The crowd hides the entrance | Connect curb, tactile paving, threshold, lanterns, counter and waiting area. Place staff, customers and reachable objects before setting canopy height. | Hands can reach devices, seats face the counter and actions remain legible through foreground occlusion. |
 
-界面语言与当地招牌分开。核对「渋谷」「ハチ公口」等写法，用具备相应字形且允许使用的字体预绘整块招牌，保留源文字、字形蒙版和重建入口。在没有该字体的环境重建，检查缺字、倒字、挤压和小尺寸糊成一片。临时海报和屏幕动画可原创，注明与实景的区别。
+Separate interface language from signs in the street. Verify local spellings of Shibuya and the Hachiko exit. Render each sign with an appropriately licensed font that covers its glyphs. Retain source text, glyph masks and a rebuild method. Rebuild without that font available and check for missing, reversed, squeezed or illegible characters. Identify original posters and screen animations as artistic choices.
 
-![QFRONT 同机位同一时刻，日间和夜间的店面、玻璃及地面受光](neon.png)
+![QFRONT from a fixed camera at the same simulation time, showing light on storefronts, glass and pavement by day and night](neon.png)
 
-把发光源绑到门、灯箱或屏幕的实际位置。先区分自发光、玻璃、普通墙面和可受光地面，限制光斑的范围、方向和高度。固定时钟换昼夜，看招牌附近的路面与玻璃是否接到颜色，也要看信号灯、斑马线、脸和脚底是否仍能分辨。
+Anchor lights to actual doors, illuminated signs or screens. Distinguish emissive surfaces, glass, ordinary walls and light-receiving ground. Limit each pool of light in radius, direction and height. Switch lighting at a fixed time. Check reflected color on pavement and glass while retaining signals, crosswalks, faces and feet.
 
-## 让路口聚得起也散得开
+## Let the crowd gather and disperse
 
-![同一机位，左为行人通行，右为人群离开路面、车流放行](crossing.png)
+![Pedestrian phase on the left and vehicle phase after the road clears on the right](crossing.png)
 
-1. 对照[路口标线资料](https://trafficnews.jp/post/122022)描出每道斑马线的两端与宽度。案例有四条边线和八公广场至 QFRONT 的一条斜线，不要凭对称性补第二条。按当地左侧通行布置车道和停止线。逐条确认允许的方向和放行组合。
-2. 从同一模拟时钟计算行人放行、清场、各方向车流和灯色。最晚起步时间要给最慢的人留足走完最长路线的时间。放车前检查最后一个人的脚是否离开冲突区，车辆检查要计入前后悬。
-3. 为每个街角画出等待、入口、分散和下一次排队的位置。让过街的人绕过信号杆、花池、雕像长椅和斜切店面，各自去看橱窗、找人或喝咖啡，再从下一条边出发。涩谷用 56 人错开进入 14 段循环。人数、段数和灯时都是模拟参数，按新的街宽、人速和可站面积重算。
-4. 固定循环可在进入街区时预采样。按脚底间距分开相遇的人，把侧移分摊到相邻采样点，再约束回可走区。平滑后重接前一段末点和下一段起点，重新累计实际路程驱动步态。停步时脚踩稳，转身时逐步改变朝向。跟随身份与当前所在斑马线分开保存。
-5. 在站台上，把每扇门的位置同时用于门动画、出口通道和两侧队列。停车对位、门开足、先下后上、人离开门槛、关门、发车依次触发。排不上车的人等下一班。用行程和队列位置区分乘客，切镜头或车辆出画时保留行程状态。
+1. Trace the ends and width of each crosswalk from [road marking references](https://trafficnews.jp/post/122022). This scene has four perimeter crossings and one diagonal from Hachiko Square to QFRONT. Resist adding another diagonal for symmetry. Use local left-hand traffic and stop lines. Verify allowed directions and compatible phases.
+2. Derive pedestrian release, clearance, vehicle phases and light colors from one clock. Set the last start time so the slowest walker can finish the longest crossing. Before releasing traffic, check the last foot has left the conflict zone. Include vehicle overhangs.
+3. Map waiting, entry, dispersal and the next queue at each corner. Route people around signals, planters, statue benches and angled facades. Let them visit a window, meet someone or get coffee before leaving by another edge. The study staggered 56 people through a 14-segment loop. Recalculate counts and timing for the actual street width, walking speeds and standing area.
+4. Presample fixed loops on district entry. Separate walkers by foot spacing, distribute lateral shifts over adjacent samples and constrain positions to walkable space. Rejoin segment endpoints after smoothing. Accumulate the adjusted distance for gait. Plant feet at stops, turn gradually and keep follow identity independent of the current crossing.
+5. Reuse each platform door position for its animation, exit aisle and queues on both sides. Stop in alignment, open fully, let passengers exit, board, clear the threshold, close and depart. Leave overflow passengers for the next train. Identify riders by trip and queue position. Preserve state across camera changes and culling.
 
-## 让道具和角色共享一条时间线
+## Synchronize people and props
 
-![八公像前的朋友先拍照，再走到一起看照片](hachiko.png)
+![Friends at the Hachiko statue pose for a picture and walk together to review it](hachiko.png)
 
-以[八公像](https://www.gotokyo.org/en/spot/86/index.html)的基座为锚点，同时给摄影者与同伴排动作。先确定取景方向、挥手位置和手臂接触点，再排放下相机、走近、转头看照片和分开。若雨棚遮掉摄影者，先调站位或取景，保留合理的前后遮挡。
+Anchor the photographer and companion to the [Hachiko statue](https://www.gotokyo.org/en/spot/86/index.html) pedestal. Establish camera direction, waving position and hand contact. Schedule lowering the camera, approaching, turning to see the picture and parting. If an awning hides the photographer, adjust staging or framing while preserving depth.
 
-![售货机前的同一顾客选择饮料、俯身取罐、让开机器后喝饮料](drinks.png)
+![One customer chooses a drink, bends to collect it, steps aside and takes a sip](drinks.png)
 
-为每个关键时刻记录局部坐标、朝向、手势和物件归属。罐子从机内到取物口再到手中，同一时刻只画一份。把按键反馈、落罐声和手势绑在同一次事件上。背包、相机或饮料占住的手不能同时举手机。共用骨架时按城市加载服装与动作，检查多朝向帧、座姿和跟随头像。切城后同编号人物应恢复当地造型。
+Record local coordinates, orientation, gesture and prop ownership at each key moment. A can goes from the machine to the tray to the hand. Draw it once at any instant. Tie the button response, drop sound and gesture to one event. A hand holding a bag, camera or drink cannot simultaneously raise a phone. For shared rigs load clothing and actions by city. Verify directional frames, seated poses and follow portraits. A repeated ID should recover the local appearance after switching.
 
-**验收时分开看三个尺度。** 连看至少两个放行周期找滞留或人车冲突。再沿一条完整行程跨每个换段瞬间，核对身份、脚位和朝向。最后在手碰物、门开足、两人靠近和循环复位前后各取一帧，暂停重绘与平移回来都应保持同一状态。图中人物故事来自像素项目的演绎，地标与路网另按实景资料核对。
+**Review at three scales.** Watch at least two complete signal cycles for stranded people or traffic conflicts. Follow one full trip through every segment transition and check identity, feet and heading. Compare frames before and after hand contact, full door opening, two-person meetings and loop resets. Paused redraws and panning away and back should preserve state. The character stories are dramatizations. Verify landmarks and roads separately against real sources.

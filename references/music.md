@@ -1,50 +1,50 @@
-# 每座城市的主题曲与播放
+# City themes and playback
 
-用于带音乐的城市漫游、已有图集扩城或用户要求独立 BGM 时。先看项目已有的曲库、音量控制、切城入口与发布方式。沿用用户指定的音乐工具和素材。没有指定时优先用 Sound 创作原创器乐。模板没有内置音乐或播放器。
+Use this guide for musical city tours, extensions to an atlas with music or requests for a dedicated soundtrack. Inspect the existing library, volume controls, city switch and delivery formats. Respect the user's music tools and supplied materials. For new instrumental music, use Sound by default when available. The templates include neither tracks nor a player.
 
-## 让三座城隔着耳机也能分辨
+## Give each city a distinct sound
 
-先写下开场镜头里人在做什么、走多快、哪些环境声需要听清，再选与当地和年代相符的音乐语汇。用重拍落点、低音走向、主奏音色和留白拉开差异。城市之间可共享像素游戏的音色质感。不要只换乐器复用同一首旋律，也避免仅凭国别给所有街区套同一种风格。
+Describe what people do in the opening view, their pace and which local sounds should remain audible. Choose a musical vocabulary suited to the place and period. Vary accents, bass movement, lead timbre and silence. Cities can share a pixel-game texture while having distinct original themes. Avoid stereotypes based on nationality.
 
-| 已验证的案例 | 从画面出发的配器与节奏 | 希望听清的现场声 |
+| Previous example | Musical choices inspired by the scene | Sounds to leave audible |
 | --- | --- | --- |
-| 硅谷 · Bay Circuit | 晴天骑行和科技园区。120 BPM，加州电子放克。玻璃质感的 FM 短音、弹性合成低音，间奏给琶音留空间 | 自行车铃、鸟鸣、列车 |
-| 曼哈顿 · Midtown Blue | 走在纽约街区。100 BPM，爵士和东岸 Boom Bap。鼓点稍带摇摆，钢琴给弱音铜管让句，桥段用清亮的高音回应 | 地铁、街口车流、码头汽笛 |
-| 涩谷 · Hachi Beat | 春日晚高峰的斑马线。125 BPM，日系 City Pop。反拍吉他、灵活的电贝斯和短促的街机方波轮流领奏 | 站台铃、过街信号、近处脚步 |
+| Silicon Valley · Bay Circuit | Sunny cycling and technology campuses. California electronic funk at 120 BPM with glassy FM stabs, springy synth bass and space for arpeggios in the break. | Bicycle bells, birds and trains |
+| Manhattan · Midtown Blue | Walking through New York. Jazz and East Coast boom bap at 100 BPM with a slight swing. Piano leaves space for muted brass and a bright high response in the bridge. | Subway, intersection traffic and harbor horns |
+| Shibuya · Hachi Beat | A spring rush-hour crossing. Japanese city pop at 125 BPM with offbeat guitar, agile electric bass and short arcade square-wave leads. | Platform chimes, crossing signals and nearby footsteps |
 
-这些是这次的创作选择。为新城重新挑场景和声部。向音乐工具描述节拍、段落变化、音色、动态和循环返回点。举例可写“第一拍直接进入步行律动，中段主奏退给低音，再现时加短答句，最后一小节持续打拍并引回开头”。把街声和广播放在场景里，避免它们烙进每轮都重复的音乐。优先使用原创旋律，保留用户提供的音乐与授权范围，记录成品来源。
+Choose a fresh scene and arrangement for the next city. Describe tempo, sections, timbre, dynamics and the return point to the music tool. A prompt might ask for a walking groove from beat one, a middle section where bass takes the lead, a short answer in the reprise and a final bar that keeps time into the opening. Keep announcements and street sounds in the scene so they respond to events. Use original melodies and document provenance and any permissions for supplied music.
 
-## 先听接缝，再听混音
+## Listen to the seam, then the mix
 
-1. 稳拍曲可用 `秒数 = 小节数 × 每小节拍数 × 60 / BPM` 规划，BPM 和拍数用同一拍值。本项目每首 96 秒，4/4 下依次容纳 48、40、50 小节。时长来自这套曲库的构建约定。若速度或长度不同，重新选乐句终点，先听实际强拍和尾奏。
-2. 保留原始素材，在副本上修剪、调响度或做极短的首尾渐变。听尾部接开头，检查断拍、爆音、双重底鼓和静音空档。持续铺底声可以交叠，循环起点跳过已混入尾部的开头片段。节拍清楚的曲子优先对准拍点。循环参数跟随具体曲目，避免用曲库下标决定处理。
-3. 分别复查母带和解码后的发布文件。案例使用 48 kHz 双声道 WAV 与 MP3，三首实测约 −19 LUFS，以适配既有游戏的混音。根据宿主基准和人耳判断调整。先听音乐独奏，再叠加繁忙路口、安静公园和突发铃声。留出混音峰值余量，试听新旧曲交叉淡化时是否忽大忽小。
-4. 有 Python 3、FFmpeg 和 FFprobe 时，可用[随附脚本](../scripts/check_music.py)检查本地音轨。下方在含有 `Audio/` 的工程根目录执行，按实际文件名替换。`$SKILL` 为技能根目录。
+1. For a steady tempo, plan with `seconds = bars × beats per bar × 60 / BPM` using the same beat unit throughout. The example library chose 96 seconds per track, allowing 48, 40 and 50 bars respectively in 4/4. Choose a new phrase boundary for other tempos or lengths. Listen for the actual downbeat and ending.
+2. Preserve originals. Trim, adjust loudness or apply very short fades on copies. Listen from tail into head for missing beats, clicks, doubled kicks and silence. Overlap sustained textures if useful and skip the already mixed opening at the loop point. Align rhythmic tracks to the beat. Store loop settings with each track independently of list position.
+3. Check both masters and decoded distribution files. This project used 48 kHz stereo WAV and MP3, measuring about −19 LUFS across its three themes to suit the host mix. Match the host by measurement and listening. Solo the music, then layer a busy junction, a quiet park and a sudden bell. Keep peak headroom and check level changes during crossfades.
+4. With Python 3, FFmpeg and FFprobe available, check local tracks using the [bundled script](../scripts/check_music.py). Run from the project containing `Audio/`, adjust filenames and set `$SKILL` to the skill root.
 
 ```sh
 python3 "$SKILL/scripts/check_music.py" --seconds 96 --seams ./listen-seams Audio/Hachi-Beat.wav Audio/Hachi-Beat.mp3
 ```
 
-不限定精确时长时省略 `--seconds 96`。脚本按解码样本计算时长，报告采样率、声道、综合响度和真峰值。`--seams` 在新目录写入每首末尾接开头的试听 WAV，两侧各最多五秒。省略该参数则只读。脚本逐首解码到内存，适合短循环。若有编码填充或非零循环点，还须按播放器实际边界试听。数值不能判断音乐是否适合这座城。
+Omit `--seconds 96` when exact length is unimportant. The script measures decoded duration, sample rate, channels, integrated loudness and true peak. `--seams` creates a new directory of WAV previews joining up to five seconds from each side of the loop. Without that option it is read-only. It decodes one file at a time into memory and suits short loops. For encoder padding or nonzero loop points, check the player's actual boundaries as well. Judge musical fit by listening.
 
-## 进入城市时播放哪一首
+## Select a theme on arrival
 
-在本图集采用以下行为。迁移到其他项目时先遵循该项目的播放和静音约定。
+These choices describe the original atlas. Honor the host's playback and mute conventions in other projects.
 
-- **按城市 ID 注册。** 城市登记里写曲名和风格，构建时将城市 ID 带到曲目清单。首次打开、直达非首页城市、切城、前进后退和重载都走同一选曲逻辑。先解析目标城市，等场景成功切换再选择专属曲，首屏不要短暂漏出首页音乐。
-- **区分静音和手动选歌。** 本地主题放在列表首位，封面用城市标识，另保留共享曲库。用户换歌只作用于这次停留，同城移动和昼夜变化不重启音乐。再访时选回主题。主动静音跨城保留，存储可用时跨重载保留。旧版记住的曲名不能覆盖城市默认曲。音乐音量为零时仍可听到环境声。
-- **把浏览器限制当作正常分支。** 场景可见且用户未静音时尝试启动。若音频上下文仍挂起，保留明确的播放按钮，在首次允许的点按或按键中直接恢复上下文。音量、曲目和静音按钮由自身事件处理，避免一次点击触发两次。给待处理的启动请求编号，旧的恢复操作不能推翻后来的静音。不要阻塞首屏。
-- **按需解码。** 站点只取需要的音乐，离线版嵌入压缩音频。新曲就绪再平滑换曲。选曲序号独立于场景序号，异步下载、解码或失败时，只让最新选择更新播放器。清理淡出节点，限制解码缓存。离线版淘汰解码结果后仍须能从原始压缩数据恢复。音乐加载失败时保留街声和手动重选。
-- **分别验证音乐和街声。** 声源位置、朝向和距离只作用于相应的城市声音。暂停、地图、后台与返回按宿主约定淡出或恢复。播放按钮、曲名、选中行、音量读数和实际输出应一致。小屏先测最长歌名，横屏可用两列紧凑列表，保留可访问名称与触控区域。
+- **Register tracks by city ID.** Store title and style with the city and propagate its ID to the track manifest during build. Use the same selection logic on first visit, deep link, city switch, history navigation and reload. Resolve the destination first. Select music after its scene commits to prevent the home theme leaking into a deep link.
+- **Separate mute from track choice.** List the local theme first with city artwork and keep the shared library accessible. A manual choice lasts for that visit. Changing stops or lighting preserves progress. Restore the city theme on return. Preserve explicit mute across cities and reloads when storage permits. Ignore legacy saved track names that override the default. With music gain at zero, ambient sounds should remain available.
+- **Handle browser restrictions.** Try playback when the scene is visible and unmuted. If the audio context is suspended, show a play button and resume directly during the first eligible click or keypress. Let volume, track and mute controls handle their own events to avoid duplicate triggers. Number pending starts so a late resume cannot undo a newer mute. Keep rendering responsive.
+- **Decode on demand.** Fetch only needed tracks on the site. Embed compressed audio for offline builds. Crossfade once the next track is ready. Give track requests their own sequence, separate from scene switches. Only the latest selection may update the player on download, decode or failure. Clean up fading nodes, bound the decoded cache and keep compressed data for offline recovery. Preserve street sounds and manual selection on music errors.
+- **Test the two buses separately.** Apply location, direction and distance only to relevant city sounds. Fade or restore on pause, map view, background and return according to host conventions. Match the play button, title, highlighted row and gain reading to audible output. Test the longest title on a narrow screen. A compact two-column landscape list can preserve touch targets and accessible names.
 
-## 在真实入口复测
+## Test the delivered entry points
 
-| 操作 | 实际观察 |
+| Action | Observe |
 | --- | --- |
-| 新窗口直达 B，再试需要首次交互的浏览器 | 首个请求、首个播放的音源和选中行均属于 B。检查音频上下文状态及音乐总线的非零信号 |
-| A 手动选共享曲 → B → 返回 A → 重载 | B 与 A 各自恢复专属曲。进入 A 后切站点，播放进度连续 |
-| 拖慢 B 的下载，A → B → C，最后才让 B 完成 | C 继续播放，旧请求不抢播，不叠两首。再次进入 B 依然能播放 |
-| 静音后切城、点地图、刷新，再手动恢复 | 全程保持安静，恢复后播放目标曲。另测只听街声和只听音乐 |
-| 站点和断网单文件分别绕行一圈 | 无缺曲，离线无外部音频请求，缓存淘汰后仍可返回。主观试听和仪表检查都做 |
+| Open B directly in a fresh window and repeat in a browser requiring interaction | The first request, audible source and selected row all belong to B. Check context state and a nonzero signal on the music bus. |
+| Choose a shared track in A → B → back to A → reload | Both cities restore their own theme on arrival. Switching stops inside A keeps playback continuous. |
+| Delay B, switch A → B → C, then let B finish | C continues alone. A later visit to B can still start playback. |
+| Mute, switch, tap the map, reload and unmute | Silence persists until explicit recovery. The destination theme then plays. Test street sounds and music separately too. |
+| Tour both the hosted site and disconnected standalone build | Check every track by ear and meter. Verify no external offline audio requests and successful replay after cache eviction. |
 
-已有 Pixel Atlas 工程可查看 `cities.js` 的 `theme`、`tools/music.js` 的编码与时长检查、`controls.js` 的城市选曲、`soundscape.js` 的播放与混音、`tests/tracks.js` 的浏览器实测。改了曲库要同步构建音乐资源、站点与单文件。只随应用分发要播放的音频，工作底稿、续作文件和试听接缝留在工作目录。
+In the original Pixel Atlas project, inspect `theme` in `cities.js`, encoding and duration in `tools/music.js`, selection in `controls.js`, mixing in `soundscape.js` and browser checks in `tests/tracks.js`. After changing the library, rebuild the audio assets, site and standalone page together. Distribute only playable assets with the app. Keep work files, continuations and seam previews in the workspace.

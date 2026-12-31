@@ -1,4 +1,4 @@
 interface:
   display_name: "Pixel City Atlas"
-  short_description: "从空目录构建实景像素城市，按需调用 NB3 定制角色、道具和街头互动"
-  default_prompt: "用 $pixel-city-atlas 从本地独立引擎开始做一座可漫游的像素城市，按实景绘制地标，用 NB3 定制当地人物与道具，验收近景和日夜互动。"
+  short_description: "Build explorable pixel cities from real places"
+  default_prompt: "Use $pixel-city-atlas to build an explorable city from maps and photos, customize the people and props with NB3, and check street interactions by day and at night."

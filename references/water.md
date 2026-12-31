@@ -1,37 +1,37 @@
-# 水面、桥与渡运
+# Water, bridges and ferry service
 
-先看水域的用途。街边小池重在树影和鱼群，河道重在岸与桥，港湾重在开阔的光带和航迹。只画项目里确有的水体。已有项目先复用它的深度、材质和模拟时钟。
+Match the water to its role. A small pond emphasizes trees and fish, a river emphasizes banks and bridges, and a harbor emphasizes broad paths of light and wakes. Include water where the site warrants it. Reuse the host's depth, materials and simulation clock.
 
-## 先把静帧画对
+## Get a still frame right
 
-1. **分开水位、岸线、遮挡。** 用平面图画出陆地、岛、码头和桥台，再画桥面与树冠。水面高度决定投影位置。可见水面掩码决定波纹能落在哪。水深感可由到低岸的距离近似，若有测深资料则按实际资料。把高处树冠、塔尖和栏杆当成浅岸会画出一圈发光轮廓。
-2. **由浅到深分色。** 从接触暗边、透亮浅滩过渡到大面积低对比底色。按水域选本地色相，保留盐池、湿地等特征色。距离场在整个世界上计算或跨瓦片取足邻域。在 2:1 画面上，沿屏幕纵向一步可按横向两步近似。轻微打散等深带，检查平直堤岸是否变成一圈硬描边。
-3. **投射真实几何。** 在 `x=a−b, y=(a+b)/2−z` 下，物点高度 z、水位 h，对应倒影在同列的 `y+2*(z−h)`。只取水位以上的物体，按遮挡解决多重映射，岸、桥墩、船体和人物应挡住水面。静态物体可预先写入倒影底图。动态船体在通过深度测试后，以实际吃水线为起点逐列反射，越远越碎越淡。模板提供静态投影，动态船影需按宿主的实体深度另接。
-4. **恢复桥头结构。** 断面依次检查路边、坡道、桥台、桥面和另一岸。桥两头的高度和坡度应接通步道。桥面、栏杆、行人脚底和阴影共用同一条高程曲线。桥面遮住水，拱洞应看见水。别让连续护栏堵住台阶、上下船口或侧路。
+1. **Separate water level, shoreline and occlusion.** Draw land, islands, piers and abutments from the plan before adding decks and canopies. Water height sets the projection. A visible-water mask limits ripples. Estimate apparent depth from distance to low banks or use bathymetric data where available. Treating treetops, spires or railings as shallow banks creates bright halos.
+2. **Grade shallow to deep.** Move from dark contact edges through luminous shallows to broad areas of low contrast. Use local hues, including characteristic salt ponds and wetlands. Compute distances across the world or with sufficient tile overlap. In a 2:1 view one vertical screen step approximates two horizontal steps. Break up contour bands slightly and check for heavy outlines along straight embankments.
+3. **Reflect actual geometry.** With `x=a-b, y=(a+b)/2-z` and water height h, reflect a point in the same column at `y+2*(z-h)`. Use only points above water. Resolve overlapping projections by depth. Banks, piers, hulls and people occlude water. Precompute static reflections. After depth testing a moving hull, reflect each column from its actual waterline and increase fragmentation and fading with distance. The compact template provides static reflections. Connect moving hulls to the host's entity depth.
+4. **Connect bridge approaches.** Inspect a section from curb to ramp, abutment, deck and opposite bank. Match both heights and grades to the paths. Share one elevation curve among deck, rails, feet and shadows. The deck covers water while arch openings reveal it. Leave rail gaps for stairs, boarding points and side paths.
 
-## 再让光和水流动
+## Animate light and water
 
-- 在世界坐标用固定种子生成两层不同尺度的波形。相位随模拟时间平移，连续插值后量化为小片水平像素。固定相机看高光能否长出、破碎和消退。平移相机时原地的波纹应保持相位。小湖降低振幅和速度，大港扩大波长，避开满屏等距短白线。
-- 白天保留水体本色。黄昏以天空冷色衬一条有方向的暖色反光，位置用场景参数控制。夜间按发光材质取色，水平方向抖动，垂直方向拉碎。青白玻璃、暖色舷窗和路灯应有区别。高光只占少量像素，保留没有高光的暗水。
-- 同时掩蔽采样点与写入点，避免折射把陆地、相邻水域或桥上颜色拉进水里。按行缓存连续水段，跳过干区。低频几何与波形表复用，视口变化时裁切。若材质和光照共用高位，先区分水与普通材质再解码其余位。旧版轻量模板用 RGB，宿主的 Canvas 可能用 ABGR，迁移时先用纯红、蓝和半透明混色检查通道。
-- 点按先做界面与实体命中，再查当前帧的可见水面。用画布实际显示尺寸将指针反投影到世界坐标。拖动、双指缩放和取消不触发。让几圈椭圆波先快后慢、逐次减弱。暂停冻结，连续点击限频并保留前一圈，换世界清空。投喂点、游船和鸟群响应可共享同一事件与位置，声音只触发一次。
+- Generate two seeded wave layers at different scales in world coordinates. Advance phase with simulation time, interpolate continuously and quantize to short horizontal clusters. Hold the camera still and watch highlights form, break and fade. Panning should preserve phase at each world point. Slow and soften small ponds. Use longer waves in harbors. Vary spacing and brightness.
+- Preserve local water color by day. At dusk contrast cool sky reflections with a directional warm band positioned by a scene parameter. At night sample emissive materials, jitter horizontally and break up vertical streaks. Distinguish cool glass, warm portholes and streetlights. Leave plenty of dark water between highlights.
+- Mask both sample and destination pixels to prevent refraction from pulling in land, neighboring water or bridge colors. Cache continuous water spans per row and skip dry areas. Reuse low-frequency geometry and wave tables, clipping to the viewport. If materials and lighting share high bits, identify water before decoding the rest. The compact kit uses RGB. A host canvas may use ABGR. Check pure red, pure blue and translucent blends when porting.
+- Hit-test controls and entities before visible water in the current frame. Convert the pointer through actual canvas display dimensions to world coordinates. Ignore drags, pinches and cancellations. Spawn a few elliptical rings that slow and fade. Freeze on pause, rate-limit repeated taps, preserve preceding rings and clear them on world changes. Feeding spots, boats and birds may share the event and position. Play its sound once.
 
-## 有船时才加航行模拟
+## Simulate navigation when boats are present
 
-- 分开核对航线运营方、上下客码头、停靠顺序和靠泊方向。邻近航线不能套用同一班次或船型。样条沿弧长重采样，按累计距离取位置和切向朝向。停靠前减速，双头船换向先归零。完整一圈采样船艏、两舷、船艉的水线轮廓，转弯加密，检查岸线、浮桥、桥下净空。只验证船心会漏掉擦岸。
-- 靠稳 → 放跳板 → 开舷门 → 下客 → 上客 → 收桥关门 → 离港。按当地流程调整开关次序，离港前确认人员已离开连接段。把甲板、跳板和岸上路径绑到泊位局部坐标。人跟着船时用船体局部坐标。跟随镜头、广播、脚步、汽笛、发动机和舷灯从同一个航程状态取值。
-- 航迹采样过去一小段时间的船尾两侧。按当时速度决定泡沫强度，按年龄向外扩散和衰减。转弯后保留旧弧线，靠岸后旧浪继续消散，停泊期间不生新浪。用模拟时间重建历史，暂停和跳时不积累假轨迹。船刚驶出视口时仍要考虑可见的尾浪。
+- Verify the operator, boarding and arrival piers, stop order and berth orientation separately. Nearby services can use different schedules and hulls. Resample splines by arc length. Use cumulative distance for position and tangent heading. Slow before docking. Double-ended boats reach zero speed before reversing. Sample the bow, both sides and stern at the waterline for an entire circuit, more densely in turns. Check banks, floating docks and overhead clearance. Testing only the center misses scrapes.
+- A typical sequence is secure the vessel → lower the gangway → open the gate → disembark → board → retract and close → depart. Match the local procedure. Clear the connecting span before departure. Bind deck, gangway and shore path to berth coordinates. Onboard passengers move in hull coordinates. Drive the follow camera, announcements, footsteps, horn, engine and lamps from one trip state.
+- Sample both stern corners over a short history. Use speed at emission for foam intensity and age for spread and decay. Preserve old curves after turns. Existing waves fade at berth and stationary boats generate no new wake. Reconstruct history from simulation time to avoid artificial trails after pause or seeking. Keep visible wakes when the boat leaves the viewport.
 
-## 可运行的校准场景
+## Runnable calibration scenes
 
-默认 `new ./harbor --waterfront` 使用[独立建城](studio.md)的渡轮和两座码头。水域用 Pixel.wave 标记，depth.js 生成岸边距离和投影，water.js 绘制动态波光。
+`new ./harbor --waterfront` starts with the [Studio ferry and two piers](studio.md). `Pixel.wave` marks water, `depth.js` generates shore distances and projections, and `water.js` draws moving highlights.
 
-仅测试旧版桥面时运行 `python3 "$SKILL/scripts/atlas.py" new ./quay --compact --waterfront`，打开生成的 `index.html`。这是虚构的桥与步道，用于检查投影、取景、材质和触控。保留原有配色与地点时，可只参考 [水面模块](../assets/block/atlas-water.js) 和 [桥的断面与人物](../assets/waterfront/scene.js)。
+For the legacy bridge study run `python3 "$SKILL/scripts/atlas.py" new ./quay --compact --waterfront` and open the generated `index.html`. The fictional bridge and promenade demonstrate projection, framing, materials and touch controls. To keep an existing scene's colors and locations, consult the [water module](../assets/block/atlas-water.js) and [bridge section and pedestrians](../assets/waterfront/scene.js) independently.
 
-旧版轻量模板的 `paintCity` 中可以用 `Pixel.flat(-180,-600,360,1200,1,Water.color('lake',0x218495))` 画水，再画岸与桥。材质有 `lake`、`harbor` 和 `marsh`。底色由场景选择。`plan.json` 可加 `"water":{"sunX":-104}`，X 是世界投影横坐标。没有可见水面时跳过波形生成与逐帧效果。模板不含实景资料、渡轮、动物或音频。
+In the compact template's `paintCity`, draw water with `Pixel.flat(-180,-600,360,1200,1,Water.color('lake',0x218495))` before the banks and bridge. Available materials are `lake`, `harbor` and `marsh`. Choose the base color in the scene. In `plan.json`, `"water":{"sunX":-104}` sets the projected horizontal world coordinate. Skip wave generation and frame effects with no visible water. This compact study omits real-world evidence, ferries, animals and sound.
 
-## 同机位复测
+## Repeat checks from the same camera
 
-- 旧版桥例用 `atlas.seek('span',3.25,0)` 固定行人和水面，再切黄昏与夜景。静止时看桥脚、栏杆和灯影，恢复后看人物脚底。另选 `quay` 检查通往台阶的缺口。
-- 固定时刻平移，对齐重叠世界区域后比较水面像素。改变时间，水面应变化，陆地上的静态像素不应被水纹改写。分别点击桥面、空水和岸边，再拖动、双指缩放和暂停。新涟漪应裁在水内。
-- 大地图加测块边界、进入与退出视口、同一瓦片的三种光照、切城后旧加载返回、镜头跟船、靠泊及再次出航。至少比较一次实际成品中的开阔水面与安静小水面。
+- In the bridge study, freeze people and water with `atlas.seek('span',3.25,0)`. Switch to dusk and night. Inspect bridge feet, rails and reflected lights while paused. Resume and check foot contact. Select `quay` to inspect the gap to the steps.
+- Pan at fixed time, align overlapping world regions and compare water pixels. Advance time and check that waves change without touching static land. Tap bridge, open water and shore separately. Drag, pinch and pause. Check that new ripples stay in water.
+- For large maps check tile seams, viewport entry and exit, the same tile in three light settings, stale requests after city switches, boat tracking, docking and the next departure. Compare open and sheltered water in the final build where present.

@@ -1,6 +1,6 @@
 # Pixel City Atlas
 
-[简体中文](README.zh.md) · [Skill instructions](SKILL.md) · [Build a district](references/studio.md)
+[Skill instructions](SKILL.md) · [Build a district](references/studio.md)
 
 A Codex skill for turning real places into **explorable isometric pixel cities**. Start with a street corner you know. Follow someone through a shop door, watch the crossing change, or ride the ferry as the lights come on.
 
@@ -17,7 +17,7 @@ SKILL="${CODEX_HOME:-$HOME/.codex}/skills/pixel-city-atlas"
 git clone https://github.com/DanisFabric/pixel-city-atlas.git "$SKILL"
 ```
 
-Restart Codex, open an empty project, and try a prompt like this. The guides are written in Chinese. You can request English controls and place names.
+Restart Codex, open an empty project, and try a prompt like this.
 
 > Use $pixel-city-atlas to recreate a walk from Shibuya Station’s Hachikō exit to the scramble crossing. Check the station map and recent photographs first. Show people waiting, crossing and meeting by the statue. Let me switch between daylight and neon at night. Deliver a local web page with English controls.
 

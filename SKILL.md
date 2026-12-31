@@ -1,47 +1,58 @@
 ---
 name: pixel-city-atlas
-description: "从空项目制作或迭代基于真实地点的等距像素城市、像素外滩、街区、可漫游地图和城市微缩景观。适合像素曼哈顿、像素涩谷（涉谷）、像素硅谷同款、已有图集扩城、对照实景照片还原地标建筑和雕像、站前人流与街头互动、调用 NB3 Pixel Craft 定制本地角色与道具、滨水光影、空间音景及多城专属 BGM。Use for real-place isometric pixel cities, photo-based landmark corrections, street simulations and per-city soundtracks in a walkable atlas. Excludes isolated sprites, ordinary map lookups and general travel advice."
+description: "Build or refine explorable isometric pixel cities based on real places. Use for a new district, a walkable map, an additional city in an existing atlas, or corrections to landmarks, street life, waterfronts and transit. Includes an offline browser engine, NB3 Pixel Craft integration for custom art, and guidance on spatial audio and city-specific soundtracks. For individual sprites, ordinary map lookups or travel advice, choose a more specific workflow."
 ---
 
 # Pixel City Atlas
 
-把真实地点做成能认路、能停下来观察的像素街区。沿用《像素硅谷》《像素曼哈顿》和《像素涩谷》验证过的画面密度、人物表现和检查方法。让目标城市的地形、建筑、出行和生活节奏决定新作品。
+Make a place recognizable from its street layout, skyline and everyday activity. Carry forward the visual scale and review methods developed for Silicon Valley, Manhattan and Shibuya. Let the new location determine its terrain, buildings, travel patterns and pace.
 
-## 先定范围
+## Define the scope
 
-- 沿用用户指定的媒介、语言、年代、范围、技术栈和现有文件。已有项目先找场景源文件、坐标定义、交互代码及打包入口，修改源文件并同步派生物。只提问或只要规划时直接回答相应问题。
-- 用户只说“做一个像素××”且上下文指向城市漫游时，默认交付本地可运行、桌面和触屏可用的 2:1 等距浏览器作品。用用户的语言沟通，地名保留当地写法。单图、视频、游戏和已有引擎依其要求裁剪流程。
-- 城市、行政区、车站周边的范围可能相差很大。选定边界和观察年代，显式说明。都市尺度用全域关系图加几个有连续街道的重点片区。街区尺度优先还原一个完整步行回路。说清哪些区域能走、哪些只在索引图中出现。
+- Honor the requested medium, language, period, boundaries and technology. For an existing project, find the source scenes, coordinate system, interaction code and build entry point. Edit the sources and regenerate the affected outputs. For a question or planning request, answer at that level.
+- For an open-ended request to explore a pixel city, default to a local browser experience with a 2:1 isometric view, desktop controls and touch support. Use English for the starter interface unless the user specifies another language. Match the user's language in conversation and use accurate local place names. Adapt the workflow for a still, video, game or existing engine.
+- State the area and date represented. For a whole city, combine an overview with connected streets in selected districts. For a neighborhood, complete a walkable loop first. Identify which areas are explorable and which appear only on the overview.
 
-## 主动使用 NB3 Pixel Craft
+## Use NB3 Pixel Craft for new art
 
-- 新建城市或开始创作人物、动作、动物、道具、植被和场景时，先读[NB3 创作与导入](references/nb3.md)。`$SKILL` 取本文件所在目录。允许安装时先运行 `python3 "$SKILL/scripts/nb3.py" ensure`，自动发现安装位置、检查可用性，缺少时从官方仓库安装并复检。默认 `atlas.py new` 也会执行。已有完整版本只读复用。纯讨论、只做地理核查、音乐、部署、重建或播放不触发安装。
-- 根据返回路径打开对应 SKILL.md 并实际使用所选能力。新城先调用 `nb3-pixel-scene-craft` 规划尺度与层次。服装、日常动作和家具适配用 `nb3-pixel-paperdoll-craft`，独立八向角色和四足宠物用 `nb3-pixel-character-craft`，街具、植物、小动物和循环用 `nb3-pixel-prop-craft`。按场景组合，不等用户逐个点名。将成果放进作品，检查最终合成，交付时说明实际使用的内容。
-- 保留内置 27 件道具、锦鲤、人物和车辆。新素材单独导入项目，最终网页离线可用。若禁止安装、无网络或宿主不允许安装，改用只读的 `nb3.py status` 和 `new ./city --offline`，说明限制并继续使用可用的本地能力。自动安装不包括收费调用和上传用户素材。
+Set `$SKILL` to the directory containing this file. Read [NB3 creation and import](references/nb3.md) when starting a city or creating characters, actions, animals, props, plants or scenes.
 
-## 让证据先决定形状
+When installation is allowed, run `python3 "$SKILL/scripts/nb3.py" ensure`. It discovers existing tools, reuses complete installations, installs missing skills from the pinned upstream repository and checks them again. The default `atlas.py new` runs this step too. Skip installation for discussion, geography checks, music, deployment, rebuilds and playback.
 
-1. 新建街区、扩城或校正实景时先读[实景与地理](references/place.md)。查本地地名、官方导览图、街景或多角度实拍。逐个记录主要地标的来源、看到的特征、朝向和保留的简化。分清现状、历史形态、施工和概念效果图。查不到的局部降低细节，明确不确定处。不要把虚构摆件说成当地事实。
-2. 先画地面关系，再放高度。固定岸线、车道、出入口、站点顺序和跨层连接。地理点、建筑落点、镜头偏移各自存放。用坐标检查排错，用实景和路网复核。让交通方式、步行规则、道路左右行和招牌语言服从当地。
-3. 绘制标志性建筑、桥塔或雕像，尤其是用户指出“不像”时，读[用实景照片还原地标](references/landmarks.md)。逐个对照全貌与局部，找出会改变辨识度的比例、开口和遮挡。用同机位的最终画面验证，区分实景依据与像素化取舍。
-4. 先做一个完整街角，测试缩小后能否凭轮廓认出地点，拉近后能否看懂人的行动。通过后扩展各片区，避免把同一排通用楼房铺满地图。以中远景的可读街区开场，把缩放留给探索。
+Open the relevant `SKILL.md` files at the returned paths and apply the selected tools or techniques to the work.
 
-## 实现
+| Task | Skill |
+| --- | --- |
+| Start a city, establish scale and plan scene layers | `nb3-pixel-scene-craft` |
+| Dress people, animate everyday actions and fit furniture | `nb3-pixel-paperdoll-craft` |
+| Create eight-direction characters or four-legged pets | `nb3-pixel-character-craft` |
+| Make street furniture, plants, small animals and loops | `nb3-pixel-prop-craft` |
 
-- 在已有图集加城市、片区或跨水域行程时，先读[扩城与切换](references/cities.md)。先贯通一个地标从城市入口到真实合成画面的路径，再扩展站点。原有城市也要能来回切换。
-- **从空项目建网页先读[独立建城](references/studio.md)**，并打开其中两张基准图。默认运行 `python3 "$SKILL/scripts/atlas.py" new ./city`，可用新路径或空目录。校准后保留原生引擎，替换计划、建筑、街道和生活。**虚构街区不能改名交付。** 对照本地照片，先完成一个有独特天际线、可见门槛、真实人车比例和一段完整互动的街角，亲眼检查近景再扩城。已有宿主可只用[地理检查与投影](references/kit.md)。
-- **保护原生比例。** 站立行人约 55–60 个逻辑像素高，轿车约 130 宽，轮胎、手势、动作道具和接触阴影应在最终合成中保留。调整相机、街段长度、区块边界来容纳地标。避免先把角色、车或树抽点缩小再绘制。检查桌面、手机、拉近后的人车与动作起落，不能仅看一张缩略图。
-- 绘制、人物、车辆、桥梁、交通、空间音效和性能按需读[画面与模拟](references/life.md)。优先复用包内可编辑的绘制代码，保留原项目中合适的工具链。可用的外部素材按许可处理，记录来源与署名。避免把上一座城市的音轨、店名、徽标或虚构交通搬过来。
-- 做车站商圈、密集路口、霓虹街景，或用户觉得新城比旧城粗糙时，读[涩谷站前的街道与人流](references/shibuya.md)。在同一机位检查街角的店面、照明和门前空间。模拟过街时跟一个人走过两个信号周期，观察等待、分流和下一段行程。
-- 为有配乐的图集扩城或设计城市专属 BGM 时，读[城市配乐与播放](references/music.md)。从当地街景和音乐语汇确定原创主题，按城市 ID 选择默认曲。验证直达、换城、重访、主动静音与实际听到的循环。仅改画面时不额外配乐，静音作品保持无声。
-- 有河岸、池塘、桥梁、港口或船时，按需读[水面与渡运](references/water.md)。用实际高度决定倒影和落脚点，让水色、波幅和反光随环境变化。工具的 `new ./quay --waterfront` 从示范码头开场，可试验渡轮、上下船、倒影和触水。
-- 若要求沉浸式漫游，打通至少一条与当地有关的因果链。让人从能走的地方接近设施，设施响应，人完成动作并能离开。可选的音效、夜灯、门扇和跟随镜头共享位置和时间。根据场景增加更多不同的互动。无需强加打分、任务或大面积界面。
-- 单图保留准确取景、地理逻辑和立体遮挡。视频从同一模拟时钟渲染，保持人物、交通、音效相位连续，遵循指定画幅。没有要求时不额外制作宣传片。
+Choose and combine these as needed. Import custom art into the project separately. Keep the 27 built-in props, koi, pedestrians and vehicles available, and preserve offline playback. Check the rendered result and report what you actually used. If installation is disallowed or unavailable, use the read-only `nb3.py status` and `atlas.py new ./city --offline`. Explain the limitation and continue with available tools. Automatic installation does not include paid services or uploads.
 
-## 交付前走一遍
+## Establish the geography
 
-从零建城先运行 `python3 "$SKILL/scripts/atlas.py" build ./city` 与 `python3 "$SKILL/scripts/atlas.py" review ./city --release`，再用 [独立建城](references/studio.md) 的截图流程检查相同时间下的全景与近景。保留新城自己的验证镜头、动作时刻、参考来源和可重建源码。找到问题就回到发生问题的图层修正。
+1. For new work, expansion or corrections, read [Maps and photographs](references/place.md). Inspect official plans and photos from multiple angles. Record sources, visible features, orientation and simplifications for each key landmark. Separate current conditions, historical layouts, construction and proposed designs. Simplify uncertain areas and label any invention.
+2. Lay out shorelines, lanes, entrances, stop order and level changes before adding height. Store geographic points, ground anchors and camera offsets separately. Check coordinates against the actual street network. Match local traffic conventions, pedestrian rules, transport and signage.
+3. For a distinctive building, bridge tower or statue, especially when a likeness is questioned, follow [Landmark reconstruction](references/landmarks.md). Compare the whole silhouette and close details, including proportions, openings and occlusion. Verify the changes in the final scene from the same camera position. Distinguish observations from artistic choices.
+4. Finish one street corner first. Zoom out to test recognition and zoom in to follow an action. Expand once both views work. Vary buildings by district and open on a readable neighborhood view with room to explore.
 
-按[实测清单](references/review.md)做与当前媒介相关的检查。涉及画面时亲眼看最终合成图，用同机位复查发现的问题。只改声音时试听成品与接缝，并检查实际播放入口。动态场景再看动作前后和转折瞬间，验证暂停、拖动与恢复时的连续性。测试实际交付的入口与打包版。修复可重现的问题后复测。若用户明确要求迭代轮数，记录每轮发现、变更和复查结果。
+## Build the experience
 
-向用户给出可打开的作品、简短操作方式、实景依据和仍然保留的抽象。区分已查证、推断、艺术处理与未测试内容。只在用户要求的范围内安装依赖、提交、发布或对外分享。
+- **Existing atlas.** Read [Adding cities](references/cities.md) before extending navigation or adding a crossing. Connect one landmark from the city selector through to its rendered view. Retest round trips to existing cities.
+- **New browser project.** Read [Standalone studio](references/studio.md) and inspect its two benchmark images. Run `python3 "$SKILL/scripts/atlas.py" new ./city` in a new or empty directory. Keep the native engine and replace the fictional study's plan, buildings, streets and daily routines. A renamed study is still a demo. Build a locally distinctive skyline, visible threshold, correctly scaled people and vehicles, and a complete interaction before expanding. Existing engines can use just the [projection and geography tools](references/kit.md).
+- **Scale.** Standing figures are about 55–60 logical pixels high and cars about 130 wide. Preserve tires, gestures, handheld objects and contact shadows. Adjust the camera, street lengths and district boundaries to fit landmarks. Downsampling sprites before drawing destroys this detail. Inspect desktop, phone and close views through the start and end of actions.
+- **Street life.** Use the editable drawing code and [simulation guide](references/life.md) for people, vehicles, bridges, traffic, spatial sound and performance. Keep compatible host tools. Record asset sources and credits. Check for leftover music, signs, logos or fictional transit from the previous location.
+- **Busy stations and nightlife.** Use the [Shibuya case study](references/shibuya.md) for intersections, storefronts and lighting. Compare entrances at a fixed camera position. Follow a pedestrian through two signal cycles, including the wait, crossing and onward route.
+- **Water and boats.** Read [Water and ferry service](references/water.md). Use actual elevations for reflections and foot contact. Vary color, ripples and glints with the surroundings. Try `new ./quay --waterfront` to start at the pier and test boarding, reflections and touch ripples.
+- **Sound.** For requested music or an atlas that already has it, follow [City soundtracks](references/music.md). Compose an original theme for each place and select it by city ID. Test direct links, switching, revisits, mute and audible loops. Keep silent projects silent when changing visuals alone.
+- **Interaction.** Let someone approach a facility along a valid path, trigger a response, complete an action and leave. Share positions and time among doors, lights, optional sound and follow cameras. Add locally meaningful variations. Keep the view clear of unnecessary game objectives or overlays.
+- **Stills and video.** Preserve framing, spatial relationships and depth in stills. Render requested videos from one simulation clock so movement and audio stay in phase. Use the requested aspect ratio.
+
+## Verify delivery
+
+For a finished standalone city, run `python3 "$SKILL/scripts/atlas.py" build ./city` and `python3 "$SKILL/scripts/atlas.py" review ./city --release`. Use the [screenshot procedure](references/studio.md) for simultaneous wide and close views. Keep the city's own camera checks, action times, references and rebuildable sources.
+
+Follow the applicable [review checklist](references/review.md). Inspect the final composite at the same camera position after each fix. Listen through transitions and loops for audio changes. Check before, during and after motion, including pause, pan and resume. Test the delivered entry points and packaged build. If the user specifies iteration counts, record what each pass found, changed and verified.
+
+Deliver the runnable work, concise controls, evidence and remaining simplifications. Identify confirmed details, inferences, artistic changes and anything untested. Keep dependency installation, commits, publishing and external sharing within the user's authorization.

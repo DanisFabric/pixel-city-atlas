@@ -1,41 +1,41 @@
-# 验收与迭代
+# Review and iteration
 
-先记录基准版。比较使用相同的地点、镜头、缩放、时间和光照。每轮保留简短记录，写清画面里看到的矛盾、修改内容和复查结果。优先修复会让人走错方向、认错地标或感觉穿模的错误。
+Save a baseline. Match location, camera, zoom, time and lighting in each comparison. Keep a short record of the visible problem, the change and the result of retesting. Prioritize misleading directions, unrecognizable landmarks and impossible overlaps.
 
-| 核对面 | 观察方法 | 常见修复 |
+| Area | Test | Typical correction |
 | --- | --- | --- |
-| 地理关系 | 对照官方图复走一段路线，检查每对地标两轴与岸别、车站顺序。区分近似同线和确切颠倒 | 调整地面布局或权重。不要移动镜头假装修正地理位置 |
-| 地标辨识 | 隐去地名，远看剪影，中看立面和入口，近看最容易认错的局部。将修改前后同机位截图分别与同侧实拍对照 | 按[地标对照案例](landmarks.md)区分形体、明暗和取景问题。检查塔顶、主体和落脚处在窄屏上是否被控件遮挡 |
-| 接缝与层级 | 沿桥、斜坡、楼梯、站台、隧道和水边逐帧观察双向行走。抽查路边转角、抬脚、阴影、镜面和屋檐 | 共用中心线和高程，修补桥台，校正遮挡区，限制水面特效 |
-| 街头互动 | 完整观察一次接近、进出和复位，另测关门中再次触发、跟随目标暂时不可见、多人争用和暂停 | 用身份键、占用区、共享时钟和可逆状态控制事件 |
-| 桌面与触控 | 查看真实导航入口、横竖屏、窄屏、长地名、点击、双指、滚轮、键盘、暂停、回到原点与连续切换 | 调整取景、触控区和安全边距。不要让提示遮住关键动作 |
-| 站前与人流 | 看同一机位的过街、清场和车辆放行，再跟随一人跨越完整路线。采样开门、交接、转身和复位前后 | 检查地面净距、车门开度、动作方向和换段时的身份。参见[涩谷站前](shibuya.md) |
-| 城市主题曲 | 从冷启动直达非首页城市，手动换曲后跨城再返回。延迟旧曲响应，检查首个信号、循环接缝和静音 | 依[配乐检查](music.md)对比解码结果、实际输出和选中状态，分别验收站点与离线文件 |
-| 动画与声音 | 对比相同时间的日落与夜景，检查音乐、环境声、静音、切后台、重返页面及快速切换 | 灯光分材质，声音平滑过渡、事件去重、限制同时发声数量 |
-| 水岸与渡运 | 对齐世界坐标比较暂停帧、平移帧和另一时刻。采样船体一圈与乘客过跳板的先后。点水、点桥、拖动各测一次 | 限制水面掩码，按真高度投影，延迟关闭占用的通道。详见[水面与渡运](water.md) |
-| 多城与入口 | 旧城互动中切到新城，迅速返回。试带地点和光照的直达链接、后退、窄屏、慢加载与离线版 | 丢弃过期响应，按城隔离状态，补齐脚本和资源白名单。详见[扩城与切换](cities.md) |
-| 输出 | 对实际交付入口检查加载错误、缺图块、外部请求、平移卡顿和缓存增长。若承诺离线，断开网络测试。大地图绕边界一圈 | 从源文件重建派生物，清除旧地名与旧城市图标，修复缺失依赖 |
+| Geography | Retrace a route against an official map. Check both axes for landmark pairs, riverbanks and station order. Separate near ties from true reversals. | Adjust ground layout or weights. Keep geographic fixes independent of framing. |
+| Recognition | Hide labels. Inspect silhouettes from afar, facades and entrances at midrange and ambiguous details up close. Compare both versions with photos from the same side. | Distinguish geometry, shading and camera issues with the [landmark examples](landmarks.md). Check the top, main detail and base against phone controls. |
+| Seams and levels | Step through both directions across bridges, slopes, stairs, platforms, tunnels and waterfronts. Inspect corners, lifted feet, shadows, reflections and eaves. | Share centerlines and heights, repair abutments, correct occlusion zones and clip water effects. |
+| Street interaction | Watch approach, entry, exit and reset. Retrigger a closing door. Check hidden follow targets, simultaneous users and pause. | Use persistent IDs, occupancy zones, shared time and reversible states. |
+| Desktop and touch | Test the actual entry, portrait and landscape, narrow screens, long names, taps, pinch, wheel, keyboard, pause, home and repeated changes. | Adjust framing, touch areas and safe margins. Keep hints clear of important actions. |
+| Crowds | Watch crossing, clearance and vehicle release from one camera. Follow a complete trip. Sample either side of door opening, handoffs, turns and resets. | Check clearance, door opening, gesture direction and identity at transitions. See [Shibuya](shibuya.md). |
+| City music | Cold-start a deep link, select another track, change cities and return. Delay an old request. Check the first signal, loop and mute. | Compare decoded audio, actual output and selection with the [music tests](music.md). Test hosted and offline versions separately. |
+| Animation and sound | Compare dusk and night at the same time. Check music, ambient audio, mute, background, resume and rapid changes. | Light by material, fade smoothly, deduplicate events and cap concurrent voices. |
+| Waterfront and transit | Align world coordinates across paused, panned and later frames. Sample a full hull circuit and boarding order. Tap water and bridge separately, then drag. | Clip water, reflect true heights and hold occupied passages open. See [Water and ferry service](water.md). |
+| Multiple cities | Switch during an interaction and quickly return. Try deep links with place and lighting, back, narrow screens, slow loads and offline builds. | Discard stale responses, isolate city state and update script and asset allowlists. See [Adding cities](cities.md). |
+| Output | Check delivered entry points for load errors, missing tiles, external requests, pan stutter and cache growth. Disconnect for offline tests. Travel around large map edges. | Rebuild derived files, remove stale names and icons and restore missing dependencies. |
 
-使用随附模板时可在自己开发的页面测试中调用 `atlas.seek(id,t,mood)`，结合浏览器截图按地点生成缩略图。先检查总览，再放大入口和遮挡处。若渲染器复用像素缓冲，每次采样立即复制或编码，再画下一帧。并排图全是最后一帧时，先排查是否共享了同一块内存。通过像素差异、路径连续性或位置断言筛查问题，仍须目视验证。
+For template pages you develop, drive `atlas.seek(id,t,mood)` in a browser test and generate thumbnails by stop. Start with the overview, then enlarge entrances and occlusions. When rendering reuses a pixel buffer, copy or encode each sample before drawing another frame. If every panel shows the last frame, check for shared buffer references. Use pixel differences, path continuity and position assertions for screening, followed by visual inspection.
 
-### 批量截图与动作复测
+## Batch captures and motion checks
 
-对自己创建并信任的模板项目，若本地已有 Node.js、Playwright 与 Chromium，可在构建后执行以下命令。使用系统 Chrome 时将 `CHROME` 环境变量设为可执行文件路径。输出目录用一个尚不存在的新目录。
+For a trusted local template project, build first. With Node.js, Playwright and Chromium available, use a new output directory. Set `CHROME` to an existing Chrome executable if needed.
 
 ```sh
 node "$SKILL/scripts/capture.cjs" ./city ./captures-day-night 1.86
 ```
 
-脚本按 1280×800 和 390×844 两种视口，为每站保存日间、黄昏、夜间截图和 report.json。末尾数值是固定模拟秒数。记录页面异常、外部请求、构建与源计划不一致、控件越界或画布近乎单色。修改交互或选择器时同步维护测试。
+The script captures day, dusk and night at every stop in 1280 × 800 and 390 × 844 viewports and writes `report.json`. The last value fixes simulation time in seconds. It reports page exceptions, external requests, mismatched source and baked plans, out-of-bounds controls and nearly monochrome canvases. Update tests when changing interactions or selectors.
 
-Studio 还按 plan.checks 在 1366×800 保存相隔 0.72 秒的近景对，并跳回首帧检查可复现性。用无遮挡的日间样本，读取原生人物和车辆的不透明像素与最终帧的匹配比例，判断是否在合成时丢失细节。人物可见高至少 47，轿车宽至少 105，公交宽至少 174，至少 70% 匹配。此处单位是逻辑像素。检查点应能明确看见目标，遮挡、特殊调色、定制姿态可能需要选择别的观测时刻或适配探针。
+Studio also uses `plan.checks` to capture close pairs 0.72 seconds apart at 1366 × 800 and seeks back to check reproducibility. Use unobstructed daytime samples. Compare opaque native actor pixels with the final frame to detect detail lost in composition. The minimum visible person height is 47 logical pixels, car width 105 and bus width 174, with at least 70% matching. Occlusion, special palettes or custom poses may require another observation time or an adapted probe.
 
-- 运行 `review ./city --release --report ./captures-day-night/report.json` 复核当前 index.html 与截图对应。若只运行 review，不带报告，仅检查源文件和计划。旧版或定制代码可用 review 诊断常见的缩放抽样错误，不能凭它证明原生细节完整。
-- 门和船用模拟状态、位置、地形深度筛选。运动检查只验证有像素变化。切回动画，目视核对是谁在移动、门是否在来客通过前打开、船动时乘客脚下是否有甲板。比较 2 秒、4 秒、17 秒和航行中段等关键帧。逐一对照 signature 与实拍，对比微观纹理与主次层级。
-- 校准例子可用 `atlas.seek("exchange",2,0,2.2)`，读取 `atlas.inspect()` 的 sample、doors、passengers、water 和 ferry。在浏览器内测点门、点水、跟随、暂停后再继续。不允许把门的登记数或车辆源素材的尺寸当作最终画面的证据。
+- Run `review ./city --release --report ./captures-day-night/report.json` to match the current `index.html` with the capture report. Without a report, `review` checks only sources and the plan. It can flag common sampling mistakes in legacy or custom code but cannot certify native detail there.
+- Door and boat checks use simulation state, position and terrain depth. Motion checks only establish that pixels changed. Watch the animation to identify who moved, whether doors opened in time and whether passengers stand on a moving deck. Compare key moments such as 2, 4 and 17 seconds and mid-voyage. Check each `signature` against photos. Inspect texture and visual hierarchy.
+- In the calibration scene use `atlas.seek("exchange",2,0,2.2)` and inspect `sample`, `doors`, `passengers`, `water` and `ferry` in `atlas.inspect()`. Try door taps, water taps, follow, pause and resume. Verify what the final frame shows independently of registered door counts and source sprite dimensions.
 
-截图程序还按模拟时间检查门口占用与开度。有渡轮时按每秒 20 次、沿船体轮廓每 8 单位取样，检查最终烘焙的水域和低矮的陆地、行船时是否收起跳板、过桥时是否靠稳开门。桥下净空、被高物遮住的海面、超出世界的航线和自定义船型需用对应几何独立复核。
+The capture script checks door occupancy and opening over time. For ferries it samples 20 times per second at 8-unit intervals around the hull. It checks baked water and low land, a retracted gangway while underway and secure docking with an open gate during crossing. Verify clearance under bridges, water hidden by tall objects, routes beyond world bounds and custom hulls separately using their actual geometry.
 
-不同发布入口分开验证。对比源文件、站点目录和单文件入口内嵌的关键脚本与资源。打包器若改用其他图像格式，逐张解码后比较尺寸与像素，尤其是被当作高度、遮挡和材质读取的通道。相同画面肉眼近似，读出的行走高度也可能不同。
+Test each delivery format independently. Compare essential scripts and assets across source, hosted output and embedded files. When packaging changes image formats, decode and compare dimensions and pixels, especially height, occlusion and material channels. Visually similar renders can still encode different walking elevations.
 
-交付时清楚区分实际运行的测试和未运行项目。需要展示对比时，可提供带分隔滑杆的本地页面，配每站素材链接。避免把原始实景图、个人文件路径、未授权媒体或测试缓存打入应用。
+Distinguish checks run from checks skipped. For comparisons, a local slider page can link each stop to supporting evidence. Keep raw reference photos, personal paths, unauthorized media and test caches out of the shipped app.

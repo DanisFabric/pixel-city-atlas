@@ -1,27 +1,27 @@
-# 像素绘制与城市模拟
+# Pixel art and city simulation
 
-## 从轮廓到纹理
+## From silhouette to texture
 
-- 用地形、街宽、街角类型和天际线区分城区。挑一个测试画面，把站口或地标、前景人群、横向交通和后景屋顶放在同一景深中。靠近后能看见门把、车轮、窗格与人的手势。拉远后看得出街道走向。不要用巨大的地名牌替代地标形体。
-- 全局统一光源。上表面最亮，向阳和背阴立面分色，檐底、轮胎和脚下加接触阴影。用簇状颜色做枝叶、瓦片和反射，保持一到两像素的受控高光。大面积地面降低对比，让人物、橱窗和信号更容易读。画布固定逻辑像素，缩放关闭平滑。避免一张放大的平面图片承担近景漫游。
-- 先选行人的标尺。随附校准例中，人物约高 55 像素，门净高约 60，轿车长约 100 个地面单位。若压缩高层，保住一楼门窗与人行道尺度，用退台、窗带、设备层和顶部节奏表达真实层次。屋顶需有支撑。弧面沿水平截面逐层采样，曲线连接处检查接缝。网架应能看到后面的天空或建筑。
-- 每棵树使用独立种子，从根、主干、分叉到疏密不同的树冠。按当地树种和季节选轮廓及颜色。用实际合成图决定树位，确保招牌、入口、桥头和关键雕塑不被挡住。车辆用轮轴、轮拱、前后悬、腰线、车顶和玻璃分区定义车型。转向后重新计算车灯、照明面、车牌和车轮遮挡。
-- 地形、水和路径共用一套高度。桥头先做岸线与桥台，再做坡道、梁、桥墩、面板、栏杆与接缝。水纹只在可见水面内绘制。沿桥的每个行人脚底取同一条高度曲线。保留桥下空间，分层处理下穿的船、道路和阴影。
+- Distinguish districts by terrain, street width, corner types and skyline. Frame a station or landmark with foreground pedestrians, cross traffic and distant rooftops. Up close, door handles, wheels, window panes and gestures should read clearly. At a distance the street direction and landmark shape should survive with labels hidden.
+- Use one consistent light direction. Keep tops brightest, separate sunny and shaded faces and add contact shadows under eaves, tires and feet. Cluster pixels for foliage, tiles and reflections. Limit sharp highlights to one or two pixels and keep broad ground surfaces quiet so people, windows and signals stand out. Use a logical pixel grid with smoothing disabled when scaling. Close exploration needs real layers and depth.
+- Establish human scale first. In the calibration scene, people stand about 55 pixels tall, door clearance is about 60 and cars measure roughly 100 ground units. When compressing towers, retain street-level doors, windows and sidewalk widths. Use setbacks, window bands, equipment floors and roof rhythm to express height. Support roofs, sample curved surfaces in horizontal sections and check seams. Leave sky or buildings visible through trusses.
+- Give each tree a stable seed. Build roots, trunk, branches and a canopy of varying density. Match local species and season. Check the final composite for blocked signs, entrances, bridgeheads and sculptures. Define vehicle types by axles, wheel arches, overhangs, beltline, roof and glazing. Recompute lights, lit faces, plates and wheel occlusion after turns.
+- Share an elevation model among terrain, water and paths. Start bridges with shoreline and abutments, then add ramps, beams, piers, deck, railings and joints. Clip ripples to visible water. Sample one deck height curve under every pedestrian. Leave space below for boats, roads and shadows on separate layers.
 
-## 角色与设施
+## People and facilities
 
-- 先做活动地图，明确可站立点、行走边、禁行区、过街相位和安全等待区。按位置与时间分配人群，控制局部重复装束。人物身份绑定路线和行程，平移、裁切、转身、进店后不重抽。用前进距离决定步态帧，用经过时间决定眨眼和停留。转身有减速与换脚，减少滑步和瞬间反向。
-- 将门、车站闸机、信号灯、车辆停靠和人的行为连成状态机。例子是接近、触发、开足、过阈、室内停留、出来、离开、关门。门宽和人肩宽同量纲。计算速度与触发距离以确保到达前门已打开。出门者同样触发，占用区清空后再关门。多人靠近合并开门需求，重复点击在当前开度上续开。单独处理门内遮罩、前后墙与雨篷的深度。人物携带物变化可表现一次完整消费。
-- 交通用同一个信号时钟。行人过街相位暂停冲突车流，预留清场时间，停止线前留车距。列车减速、开门、下客、上客、关门、发车由同一停站时间表驱动。轨道、楼梯、站台和乘客共用锚点。跟随者进入室内或地下时，保持身份，交代等待或切层状态，退出时平滑返回。无须让每扇门都活动，优先选可见、可通行且有事件的入口。
-- 路线按时间采样实体轮廓，检查站姿、转弯、会车与遮挡。用上一次实际位置继续被打断的动作。端点先减速换脚，换到返回车道或人行侧后再出发。人与随行小动物分开采样，限制牵绳距离。两人交错时检查肩膀和脚底，避免通过删空街道掩盖碰撞。
-- 群体互动先保留自然状态。例如母鸭带幼鸭按不同相位走弧线，点水时从当前队形逐渐绕开，在水内恢复间隔。投喂时用实际落点吸引鱼群，连续投喂从当前游动位置转向。检验每一段轨迹都在可用水域，并有合理速度上限。涟漪与航迹见[水面与渡运](water.md)。
-- 用事件丰富局部生活。例如过街前看手机，走到站口收起手机，雨天在檐下收伞。在城市中寻找合适的活动。池塘喂鱼、棒球场欢呼或繁华路口的过街提示都要有对应实体和当地依据。
+- Map standing areas, walkable edges, exclusions, crossing phases and safe waits. Distribute people by location and time. Avoid repeating outfits close together. Tie identity to a route and trip so it persists through panning, culling, turns and store visits. Drive gait by distance, blinks and pauses by elapsed time. Slow and change supporting feet before reversing.
+- Connect doors, fare gates, signals, stops and human actions through state transitions. For a shop, approach, trigger, open fully, cross the threshold, dwell inside, exit, leave and close. Compare shoulder and door widths in the same units. Set the trigger distance from walking speed and opening time. Trigger on exit too. Keep the door open until the occupancy zone clears. Combine overlapping requests and reopen from the current position on repeated taps. Separate interior masks, front and rear walls and canopy depth. A new carried item can show a completed purchase.
+- Use a shared signal clock. Hold conflicting traffic during pedestrian phases, allow clearance time and space vehicles behind stop lines. One timetable drives train braking, door opening, alighting, boarding, closure and departure. Share anchors among tracks, stairs, platforms and passengers. Preserve follow identity indoors or underground. Show the wait or level change and return smoothly. Prioritize visible, accessible entrances with activity.
+- Sample entity outlines over time at stops, turns, close passes and occlusions. Resume interrupted motion from the actual last position. At endpoints, slow, shift feet and move to the return lane before leaving. Sample people and companion animals separately and limit leash length. Check shoulders and feet as pedestrians pass. Resolve collisions while preserving plausible street density.
+- Start with a natural group formation. A duck and ducklings can follow curved paths at staggered phases, steer around a tap from their current positions and restore spacing within the water. Attract fish to the actual food landing. On repeated feeds, turn from current swimming positions. Check the entire path against water boundaries and impose plausible speed limits. See [water and wakes](water.md).
+- Tie small events to the place. Someone checks a phone while waiting, pockets it at a station entrance or folds an umbrella beneath an awning. Match fish feeding, stadium cheers and crossing cues to actual facilities and local evidence.
 
-人多时，先验证过街后往哪里走，再增加人数。参见[涩谷案例](shibuya.md)的分流、上车排队和道具交接。
+For crowds, establish where people go after crossing before increasing their number. See the [Shibuya case study](shibuya.md) for dispersal, boarding queues and prop transfers.
 
-## 声音、昼夜、规模
+## Sound, lighting and scale
 
-- 音效按事件、区域底噪与移动声源分开。是否默认播放按项目约定，保留用户主动静音。按相机中心计算方向和距离，平面相对距离可用 hypot(dx,2*dy)，用平滑衰减、声像、音量上限和过渡时间阻止边界爆音。单次事件以实体 ID 与行程计数去重。动态声源按重要性限制并发，缩小时降低细节声。跟随、切地图、暂停、切后台均应平滑处理。
-- BGM 与空间音效使用独立通道。切城、重访、首次交互解锁和曲目试听见[城市配乐与播放](music.md)。模板不附音轨。
-- 夜景按材质区分玻璃、灯箱、室内窗、刹车灯与普通墙面。光源影响邻近地面和经过的行人。避免整张画面统一压暗后丢掉人脸。取固定时刻切换昼夜检查。
-- 小场景预绘静态色板、高度与光照，移动对象复用姿势和车型缓存。大图改用带边缘冗余的可见瓦片，烘焙时跨块取阴影后裁边。独立保存 RGB、无损高度和材质位。共享地理数据和行走网，按照视口加缓冲区加载，按内存预算淘汰。解码完成后再显示目标区域。避免在浏览器启动时生成整座城市的每一帧或加载所有音频。
+- Separate event sounds, ambient zones and moving sources. Honor playback defaults and explicit mute. Calculate distance and direction from the camera center. Approximate ground distance with `hypot(dx,2*dy)`. Smooth attenuation, panning, gain caps and fades prevent pops at boundaries. Deduplicate one-shot events by entity ID and trip count. Limit concurrent sources by priority, reduce fine detail when zoomed out and transition smoothly on follow, map changes, pause and backgrounding.
+- Keep music and spatial effects on separate buses. See [city soundtracks](music.md) for switches, revisits, audio unlock and previews. The templates include no music tracks.
+- Give glass, light boxes, interior windows, brake lights and walls distinct nighttime responses. Light nearby paving and passing pedestrians. Preserve facial detail in darker scenes. Switch lighting at a fixed simulation time for comparison.
+- For small scenes, precompute static colors, height and lighting. Cache poses and vehicle models. For large areas use visible tiles with padded edges. Sample neighboring shadows before cropping. Store RGB, lossless height and material bits separately. Share geography and walking networks, load a margin around the viewport and evict according to memory budget. Display destinations after decoding. Defer distant animation and unused audio at startup.
