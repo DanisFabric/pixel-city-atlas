@@ -1,28 +1,41 @@
 // At review time compare actual, fully composited pixels with the native pose.
 let tracking=null,following=null
-function probe(kind,s,x,y,ax,ay,flip=false){
+function probe(kind,s,x,y,ax,ay,flip=false,car=null){
  if(!tracking)return
  const u=round(x)-(flip?s.w-ax:ax),v=round(y)-ay
  if(u<0||v<0||u+s.w>W||v+s.h>H)return
- tracking.push({kind,s,u,v,flip})
+ tracking.push({kind,s,u,v,flip,car})
 }
 function inspect(){
  tracking=[]
  paint()
- const sample={}
- for(const {kind,s,u,v,flip} of tracking){
+ const sample={},fleet=[]
+ for(const {kind,s,u,v,flip,car} of tracking){
    let total=0,lit=0,lo=s.h,hi=0,l=s.w,r=0
-   const arr=texture(s)
+   const arr=texture(s),tones=car?new Set():null
+   let contact=0,roof=0
    for(let j=0;j<s.h;j++)for(let i=0;i<s.w;i++){
      const c=arr[j*s.w+(flip?s.w-1-i:i)]
      if(!c)continue
      total++
+     if(car){
+       const h=s.map[j*s.w+(flip?s.w-1-i:i)]&255
+       if(h<=2)contact++
+       roof=max(roof,h)
+       tones.add(c)
+     }
      if(pixels[(v+j)*W+u+i]===c){
        lit++;lo=min(lo,j);hi=max(hi,j);l=min(l,i);r=max(r,i)
      }
    }
    const score=lit/total
-   if(score>0&&score>(sample[kind]?.score||0))sample[kind]={score,w:r-l+1,h:hi-lo+1,x:u+l,y:v+lo}
+   if(score<=0)continue
+   const item={score,w:r-l+1,h:hi-lo+1,x:u+l,y:v+lo}
+   if(car){
+     Object.assign(item,car,{kind,contact,roof,tones:tones.size})
+     fleet.push(item)
+   }
+   if(score>(sample[kind]?.score||0))sample[kind]=item
  }
  tracking=null
  const wet=waterFrame.spans.reduce((sum,x,i,list)=>i%4===2?sum+x-list[i-1]:sum,0)
@@ -30,7 +43,7 @@ function inspect(){
  const doors=CITY.doors.filter(d=>open(d.a,d.b,30)).map(d=>({name:d.name,id:d.id,gap:opening(d,time,visitAt(d,time).open)}))
  const f=CITY.cruise?.stops,ship=f&&harbor.pose(f,time)
  const passengers=f?harbor.passengers(f,time).filter(p=>!p.inside&&open(p.a,p.b,p.z+27)):[]
- return {sample,water:wet,doors,ferry:ship&&open(ship.a,ship.b,101)?{speed:ship.speed,gate:ship.gate,ramp:ship.ramp}:null,passengers:passengers.length,walkers:walkers.filter(p=>p.open).length}
+ return {sample,fleet,water:wet,doors,ferry:ship&&open(ship.a,ship.b,101)?{speed:ship.speed,gate:ship.gate,ramp:ship.ramp}:null,passengers:passengers.length,walkers:walkers.filter(p=>p.open).length}
 }
 function labels(){
  $('play').textContent=paused?'Play':'Pause'

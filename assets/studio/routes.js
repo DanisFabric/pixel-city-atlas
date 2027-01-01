@@ -35,6 +35,19 @@ function vehicle(a,b,z,id,axis=0,reverse=false,braking=false,type='car'){
    if(mood===2)roadLights(x,y,axis,rev,bus,braking)
    const im=braking&&reverse?brakeSkin(s):s
    blit(im,x,y,h,!!axis)
-   probe(bus?'bus':'car',im,x,y,im.x,im.y,!!axis)
+   probe(bus?'bus':'car',im,x,y,im.x,im.y,!!axis,{id:"route:"+type+":"+id,a,b})
+ },175)
+}
+
+// Keep identity and wheel phase as the road changes heading. Tangents are
+// in ground coordinates. Maintain the last nonzero tangent through a wait.
+function roadCar({id,a,b,z=1,dx,dy,index=0,travel=0,braking=false,signal=0}){
+ const mag=hypot(dx,dy),model=RoadCars.fleet[index]
+ if(!model||!mag||id==null||![a,b,z,dx,dy,travel].every(Number.isFinite))throw Error('roadCar needs an id, valid fleet index, position and nonzero tangent')
+ dx/=mag;dy/=mag
+ actor(a,b,z,(x,y,h)=>{
+   const s=RoadCars.draw({index,dx,dy,travel,braking,signal},x,y,{W,H,depth,pixels,shade,mood,blit,localLight,z:h})
+   const span=2*(model.l*abs(dx-dy)+model.w*abs(dx+dy))
+   probe('car',s,x,y,s.x,s.y,false,{id:'curve:'+id,a,b,span,edgeOn:abs(dx-dy)<.28,model:model.type})
  },175)
 }

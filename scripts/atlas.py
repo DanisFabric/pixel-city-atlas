@@ -188,7 +188,9 @@ def build(folder, plan, verify=False):
     need(shell.count(marker)==1,"Expected one atlas marker in shell.html")
     js="const PLAN="+json.dumps(plan,ensure_ascii=False,allow_nan=False)+";\n"
     # Earlier projects do not have a surface module. Keep their build intact.
-    modules = LAYERS if studio else list(MODULES)
+    modules = list(LAYERS if studio else MODULES)
+    if studio and (folder/"road-cars.js").is_file():
+        modules.insert(modules.index("vehicles"), "road-cars")
     if not studio and (folder/"atlas-water.js").is_file():
         modules.insert(modules.index("scene"), "atlas-water")
     extra=local_art(folder) if studio else ""
@@ -238,6 +240,9 @@ def review(path,plan,release,report):
         need(number(q.get("time")) and q["time"]>=0 and number(q.get("zoom")) and .76<=q["zoom"]<=4.4,"Check time or zoom out of range")
         ex=q.get("expect")
         need(isinstance(ex,list) and ex and all(text(k) and k in kinds for k in ex),"Invalid check expectations")
+    for p in plan["places"]:
+        if "witness" in p:
+            need(vec(p["witness"],3) and p["witness"][2]>0,"Set witness=[a,b,height] on the visible landmark surface")
     actions=plan.get("actionChecks",[])
     need(isinstance(actions,list),"actionChecks must be a list")
     for q in actions:
@@ -271,21 +276,41 @@ def review(path,plan,release,report):
              "Captures are stale. Capture the rebuilt page.")
         need(result.get("errors")==[] and len(result.get("details",[]))==len(checks)
              and len(result.get("files",[]))==len(ids)*6,"Incomplete or failed capture. Inspect report.")
+        if release:
+            need(not result.get("focus"),"A focused pass cannot certify delivery")
+            for q in result["details"]:
+                for suffix in ("-a.png","-b.png"):
+                    need((Path(report).parent/(q["key"]+suffix)).is_file(),"Missing detail image")
+            need([v.get("check") for v in result["details"]]==checks,"Capture actual plan checks again")
+            need({(v.get("id"),v.get("mood"),v.get("file","").split("-")[0]) for v in result["files"]}==
+                 {(i,m,w) for i in ids for m in (0,1,2) for w in ("390","1280")},"Missing phone, desktop or lighting coverage")
+            evidence=result.get("subjects") or {}
+            need(evidence and evidence.get("problems")==[],"Run the current capture script to verify subjects")
+            need([(v.get("id"),v.get("witness")) for v in evidence.get("landmarks",[]) if v.get("matches",0)>=4]==
+                 [(p["id"],p["witness"]) for p in plan["places"] if "witness" in p],"Missing landmark evidence")
+            traffic={v.get("kind") for v in evidence.get("traffic",[]) if v.get("distance",0)>=1}
+            need(all((set(q["expect"]) & {"car","bus"}) <= traffic for q in checks),
+                 "Missing tracked vehicle motion. Legacy renderer? Verify IDs and motion manually and report this limitation.")
+            for v in result["files"]+result["entries"]+result["streets"]+result["actions"]:
+                need((Path(report).parent/v["file"]).is_file(),"Missing screenshot "+v["file"])
+            need(len(result["entries"])==2 and result["streets"],"Capture both entry views and adjacent streets")
         if actions:
             recorded=result.get("actions",[])
             need(isinstance(recorded,list) and len(recorded)==len(actions) and all(
                  isinstance(x,dict) and x.get("check")==q and x.get("drift")==0 and
                  vec(x.get("changes"),len(q["times"])-1) and min(x["changes"])>0
                  for x,q in zip(recorded,actions)),"Incomplete action evidence. Inspect the action strips and run capture again.")
-        print("Matched browser report and build.")
+        print("Browser evidence matches this build. Visual review still required.")
     else:
-        print("Source checks only. Review the final composite and interaction timeline separately.")
+        print("PREFLIGHT ONLY. Capture this build and review with --report before delivery.")
     print(f"{len(ids)} stops, {len(checks)} close checks. Verify landmarks against references by eye.")
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=["new","build","check","project","review"])
+    parser.add_argument("action",choices=["new","build","check","project","review","proof"])
     parser.add_argument("path",type=Path,help="Project directory, or JSON file for check/project")
+    parser.add_argument("--out",type=Path,help="New proof directory for screenshots and evidence")
+    parser.add_argument("--focus",help="Quick local proof of a single stop ID, never a release")
     parser.add_argument("--span",type=float,default=1100,help="Approximate full ground span for project")
     parser.add_argument("--plan",action="store_true",help="Print a copy of the whole plan with suggested a,b coordinates")
     parser.add_argument("--waterfront",action="store_true",help="Open on the pier (compact: canal study)")
@@ -294,6 +319,10 @@ def main():
     parser.add_argument("--report",type=Path,help="Verify capture.cjs results against this build")
     parser.add_argument("--offline", action="store_true", help="new only: use embedded art and skip NB3 provisioning")
     args=parser.parse_args()
+    if (args.out or args.focus) and args.action!="proof":
+        parser.error("--out and --focus require proof")
+    if args.action=="proof" and not args.out:
+        parser.error("Choose a fresh proof directory with --out")
     if args.offline and args.action!="new":
         parser.error("--offline is for new only")
     if (args.release or args.report) and args.action!="review":
@@ -322,7 +351,21 @@ def main():
             (path/"plan.json").write_text(json.dumps(p,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     source=path/"plan.json" if path.is_dir() else path
     plan=json.loads(read(source))
-    if args.action=="project":
+    if args.action=="proof":
+        need(plan.get("engine")=="studio","Use equivalent visual proof in the host renderer")
+        need(not args.out.exists(),"Use a new output directory to preserve comparison frames")
+        build(path,plan)
+        if not args.focus:
+            review(path,plan,True,None)
+        command=["node",str(Path(__file__).with_name("capture.cjs")),str(path),str(args.out)]
+        if args.focus:
+            command+=["1.86",args.focus]
+        need(subprocess.run(command).returncode==0,"Inspect capture issues and retry the failing view")
+        if args.focus:
+            print("LOCAL SAMPLE ONLY. Recheck all stops after the last change.")
+        else:
+            review(path,plan,True,args.out/"report.json")
+    elif args.action=="project":
         suggest(plan,args.span,args.plan)
     elif args.action=="review":
         review(path,plan,args.release,args.report)

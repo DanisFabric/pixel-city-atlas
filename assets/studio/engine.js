@@ -650,7 +650,7 @@ function traffic(t){
         let skin=sprite
         if(rev&&braking)skin=brakeSkin(skin)
         blit(skin,x,y,z,!!side)
-        probe(bus?"bus":"car",skin,x,y,skin.x,skin.y,!!side)
+        probe(bus?"bus":"car",skin,x,y,skin.x,skin.y,!!side,{id:[side,lane,rev,id].join(":"),a,b})
       },175)
      }
      const group=outfits.get(side+','+lane+','+j)
@@ -1453,7 +1453,7 @@ function paint(){
  outdoors(time);rally(time);people(time);entrances(time)
  traffic(time);bikes(time)
  if(CITY.cruise)harborLife(time)
- animateCity(time,byId,{routeWalker,vehicle,person,actor,hullFace,emit,strideAt,pixel,color,blob,blit,sprites,signalPhase})
+ animateCity(time,byId,{routeWalker,vehicle,roadCar,person,actor,hullFace,emit,strideAt,pixel,color,blob,blit,sprites,signalPhase})
  queue.sort((a,b)=>a[0]-b[0])
  for(let [,x,y,z,draw] of queue)draw(x,y,z)
  leaves(time);birds(time)

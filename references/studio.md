@@ -12,7 +12,7 @@ python3 "$SKILL/scripts/atlas.py" build ./city
 python3 "$SKILL/scripts/atlas.py" review ./city
 ```
 
-Open the calibration scene. In the browser console, try `atlas.seek('exchange',2,0,2.2)` for people and wheels, `atlas.seek('landing',4,0,1.8)` for passengers and `atlas.seek('dock',38,2,1.3)` for night lighting. Compare the results with the two renders below. **Use these scenes to calibrate detail.** Replace the fictional harbor, tower, American streets and store names when building a real city.
+For calibration or an unfamiliar rendering issue, open the calibration scene. In the browser console, try `atlas.seek('exchange',2,0,2.2)` for people and wheels, `atlas.seek('landing',4,0,1.8)` for passengers and `atlas.seek('dock',38,2,1.3)` for night lighting. Compare the results with the two renders below. **Use these scenes to calibrate detail.** Replace the fictional harbor, tower, American streets and store names when building a real city.
 
 ![Native street detail showing shop windows, traffic lights, walking poses and ground shadows](street-standard.png)
 ![Pier, gangway, vessel gate, passengers and reflections sharing a landing point](pier-standard.png)
@@ -45,7 +45,7 @@ For built-up neighborhoods, follow [Local building standards](frontage.md). Writ
 
 - `District.block(i,j,(a,b)=>{…})` supplies roads, paving, lamps, crossings and street trees. A block spans 736 units from `[736*i,736*j]`. Keep main structures roughly within relative coordinates 140–574 and walking lanes near 116 and 602. Grid traffic uses nonnegative cells. Negative cells can provide scenery. The fictional `District.row` demonstrates placement. Draw the local supporting buildings in the destination project. Design a distinct mass, facade and entrance activity for each landmark.
 - On irregular shorelines, draw polygons, steps and parcels directly. Use `Street.walk(a,b,u,v,count,z,lane)` for straight paths, `Street.bench(a,b,side,occupied,z)` for seating, `Street.tree(a,b,type)` for trees and `Street.glow(a,b,z,radius,kind)` for local light.
-- For custom lanes, call `actors.vehicle(a,b,z,id,axis,reverse,braking,type)` with axis 0 along a or 1 along b and type `car`, `taxi` or `bus`. Supply positions, braking and direction according to signals. For grid traffic use `Street.edge(i,j,axis)` and `Street.data.leftTraffic`. Set `plan.busLabel` and `busLine` for signs. Edit models in `vehicles.js`.
+- For oblique roads or turns use [roadCar](vehicles.md). For straight axial custom lanes, call `actors.vehicle(a,b,z,id,axis,reverse,braking,type)` with axis 0 along a or 1 along b and type `car`, `taxi` or `bus`. Supply positions, braking and direction according to signals. For grid traffic use `Street.edge(i,j,axis)` and `Street.data.leftTraffic`. Set `plan.busLabel` and `busLine` for signs. Edit models in `vehicles.js`.
 - The grid also uses `Riders.get(kind,rev,index)` in `vehicles.js`. It generates a 64 × 88 color and height pair on demand for four commuters, two headings and 27 crank, stop and push-off poses. See [rider motion](life.md). Check Clock Market at 10 and 10.72 seconds with zoom 2.1.
 
 ### Facades and doors
@@ -108,13 +108,13 @@ The [cinema and record shop scene](cinema-example.js) and [matching plan](cinema
 
 For a lived-in street, add [actionChecks](review.md#check-an-action-at-its-contact-point) at the contact point of the main timed activity. Compare the strip to the intended [physical action](life.md#anchor-an-everyday-action) after capture. Check tap-only actions directly in the running scene.
 
+When a landmark depends on an elevated feature add `"witness":[a,b,z]` to its place, on a visible physical surface inside that feature, e.g. a tower face halfway up its top tier. Use absolute elevation at that point, away from edges. The probe looks for matching static depth in a 7 × 7 neighborhood at the named view. Use the primary view where visible. Inspect all signature features manually even with a matching depth. Flat sites and activities use a visible signature and the corresponding close check or timed strip.
+
 In `plan.checks` choose times and locations with unobstructed targets. Include at least one close view, for example `[{"place":"main","zoom":2.1,"time":3.5,"expect":["person","car","door"]}]`. Allowed targets are `person`, `car`, `bus`, `rider`, `door`, `water`, `ferry`, `passenger`, `seated` and `motion`. Use `"camera":"ferry"` for a check that moves with the ship. The default camera stays at the named place. Use `traffic:false` for truly car-free scenes and `population:false` for unpopulated scenes. Keep checks for every expected feature even when they fail.
 
 ```sh
-python3 "$SKILL/scripts/atlas.py" build ./city
-python3 "$SKILL/scripts/atlas.py" review ./city --release
-node "$SKILL/scripts/capture.cjs" ./city ./review-01
-python3 "$SKILL/scripts/atlas.py" review ./city --release --report ./review-01/report.json
+# During edits use proof ./city --out ./local-01 --focus main
+python3 "$SKILL/scripts/atlas.py" proof ./city --out ./review-01
 ```
 
-The last two steps need compatible Node.js, Playwright and Chromium. If Node 18 cannot load Playwright, use its matching runtime. Node 24 has been tested. Point `CHROME` to an existing browser executable if needed. Without these tools, manually inspect the same views in a browser and report the actual checks. Inspect [entry and street sheets](review.md#inspect-the-entry-and-the-streets-between-stops) alongside full-resolution stops, action strips and the [review checklist](review.md). Keep `study` on the calibration scene and omit `--release` there. Automated checks cannot establish authenticity or artistic quality.
+Open board.png, the weakest original view and action strips. Use a new output directory for each revision. The proof command needs compatible Node.js, Playwright and Chromium. If Node 18 cannot load Playwright, use its matching runtime. Node 24 has been tested. Point `CHROME` to an existing browser executable if needed. Without these tools, manually inspect the same views in a browser and report the actual checks. Inspect [entry and street sheets](review.md#inspect-the-entry-and-the-streets-between-stops) alongside full-resolution stops, action strips and the [review checklist](review.md). Keep `study` on the calibration scene and omit `--release` there. Automated checks cannot establish authenticity or artistic quality.

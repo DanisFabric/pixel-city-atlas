@@ -5,8 +5,8 @@
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url')
 const need=(v,message)=>{if(!v)throw new Error(message)}
 async function main(){
- const [src,out,when='1.86']=process.argv.slice(2)
- need(src && out && Number.isFinite(+when),'Usage: node capture.cjs PROJECT NEW_OUTPUT_DIRECTORY [SECONDS]')
+ const [src,out,when='1.86',focus]=process.argv.slice(2)
+ need(src && out && Number.isFinite(+when),'Usage: node capture.cjs PROJECT NEW_OUTPUT_DIRECTORY [SECONDS] [FOCUS_ID]')
  const root=path.resolve(src),target=path.resolve(out)
  const url=pathToFileURL(path.join(root,'index.html')).href
  const data=JSON.parse(fs.readFileSync(path.join(root,'plan.json'),'utf8'))
@@ -27,6 +27,14 @@ async function main(){
    const baked=await page.evaluate(()=>PLAN)
    need(JSON.stringify(baked)===JSON.stringify(data),'Source plan changed. Build again before review.')
    const entries=[],streets=[]
+   if(focus){
+     need(data.engine==='studio'&&data.places.some(p=>p.id===focus),'Choose an existing Studio stop ID')
+     // Filter after comparing the complete baked plan. A local pass cannot
+     // substitute for release coverage, even in a one-stop scene.
+     data.places=data.places.filter(p=>p.id===focus)
+     data.checks=(data.checks||[]).filter(q=>q.place===focus)
+     data.actionChecks=(data.actionChecks||[]).filter(q=>q.place===focus)
+   }
    // Capture the actual startup camera before seek changes its zoom or location.
    if(data.engine==='studio'){
      for(const [width,height] of [[1280,800],[390,844]]){
@@ -56,7 +64,7 @@ async function main(){
    }
    for(let [width,height] of [[1280,800],[390,844]]){
      await page.setViewportSize({width,height})
-     for(let [i,p] of data.places.entries())for(let mood of [0,1,2]){
+     for(let [i,p] of data.places.entries())for(let mood of (focus?[0,2]:[0,1,2])){
        const file=width+'-'+String(i+1).padStart(2,'0')+'-'+['day','sunset','night'][mood]+'.png'
        const status=await page.evaluate(([id,t,m])=>{
          atlas.seek(id,t,m)
@@ -101,8 +109,12 @@ async function main(){
        const {sample,water,doors,ferry,passengers,changed,unstable}=result
        const full=(k,axis,min)=>sample[k]?.score>=.7&&sample[k][axis]>=min
        const pair=(k,h)=>full(k,'h',h)&&result.second[k]?.score>=.7&&result.second[k].h>=h
+       const car=sample.car
+       // Projected length shrinks near head-on. Measure against chassis
+       // dimensions and heading, independently of the raster being tested.
+       const carFloor=car?.span ? Math.max(42,car.span*.78) : 105
        const ok={
-         person:full('person','h',47),car:full('car','w',105),bus:full('bus','w',174),
+         person:full('person','h',47),car:full('car','w',carFloor),bus:full('bus','w',174),
          rider:pair('rider',52),seated:pair('seated',37),
          door:doors.length>0,water:water>500,ferry:!!ferry,passenger:passengers>0,motion:changed>64
        }
@@ -260,11 +272,17 @@ async function main(){
      const w=s.wake
      if(w&&(!w.pixels||w.land||w.drift||w.atRest))errors.push('Wake clipping, pan or decay '+JSON.stringify(w))
    }
+   const subjects=data.engine==='studio'?await page.evaluate(require('./subjects.cjs'),data):null
+   if(subjects)errors.push(...subjects.problems)
    const sha256=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'index.html'))).digest('hex')
    const nb3=await page.evaluate(()=>typeof NB3!=='undefined'&&typeof NB3.unused==='function'?
      {ids:NB3.ids(),unused:NB3.unused()}:null)
    if(nb3?.unused.length)console.warn('NB3 imports not exercised during capture: '+nb3.unused.join(', '))
-   const report={files,details,entries,streets,actions,sha256,simulation,nb3,errors}
+   const report={files,details,entries,streets,actions,sha256,simulation,subjects,nb3,errors,focus:focus||null}
+   if(entries.length===2){
+     await require('./board.cjs')(page,target,report)
+     console.log('Open board.png first. Check signatures and contact strips against the full frames.')
+   }
    fs.writeFileSync(path.join(target,'report.json'),JSON.stringify(report,null,2))
    console.log(files.length+' views, '+details.length+' detail pairs, '+errors.length+' issues. Inspect captures in '+target)
    need(!errors.length,errors.slice(0,5).join('\n'))

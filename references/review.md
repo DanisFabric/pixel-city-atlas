@@ -1,5 +1,13 @@
 # Review and iteration
 
+## Smallest useful evidence
+
+Run `python3 "$SKILL/scripts/atlas.py" proof ./city --out ./sample-01 --focus STOP_ID` on the hardest changed stop during edits. A focus run captures two lights and layouts plus matching details. Keep one project, stable seed, camera, subjects and time. Read the short output and board.png. Open the failing full frame or strip next. Do not dump generated HTML, raw reports, full atlases or repeated captures into context. Omit --focus and choose a fresh directory for the final pass.
+
+For each applicable row below, compare the actual scene with an independent reference and record the most important observation. Verify the named feature exists without the label, the same actor completes the action, and one unadvertised side street holds up. Treat any missing primary feature, disconnected path, floating support, frozen moving subject or loss of native detail as unfinished. Fix the cause and retest. A matching asset score proves visibility only. A small depth witness can catch a missing tower, but cannot validate the shape. A successful script still requires visual review.
+
+For generator or probe changes, run `node "$SKILL/scripts/smoke.cjs"` first (Node, Playwright, Chromium, Python 3). It builds the supplied cinema offline in temporary storage and exercises the subject probes on one control and four broken variants. It makes no model calls. Use `node "$SKILL/scripts/check-cars.cjs" "$SKILL/assets/studio"` for a quick vehicle sweep. These diagnostics do not replace the project's own browser proof. Verify a fresh one-corner task only for new design guidance or a changed engine. Compare the first unassisted delivery at equal scale with a held-out mature reference. Keep original failures in the record.
+
 Save a baseline. Match location, camera, zoom, time and lighting in each comparison. Keep a short record of the visible problem, the change and the result of retesting. Prioritize misleading directions, unrecognizable landmarks and impossible overlaps.
 
 | Area | Test | Typical correction |
@@ -30,10 +38,11 @@ node "$SKILL/scripts/capture.cjs" ./city ./captures-day-night 1.86
 
 The script captures day, dusk and night at every stop in 1280 × 800 and 390 × 844 viewports and writes `report.json`. The last value fixes simulation time in seconds. It reports page exceptions, external requests, mismatched source and baked plans, out-of-bounds controls and nearly monochrome canvases. Update tests when changing interactions or selectors.
 
-Studio also uses `plan.checks` to capture close pairs 0.72 seconds apart at 1366 × 800 and seeks back to check reproducibility. Use unobstructed daytime samples. Compare opaque native actor pixels with the final frame to detect detail lost in composition. The minimum visible person height is 47 logical pixels, car width 105 and bus width 174, with at least 70% matching. Occlusion, special palettes or custom poses may require another observation time or an adapted probe.
+Studio also uses `plan.checks` to capture close pairs 0.72 seconds apart at 1366 × 800 and seeks back to check reproducibility. Use unobstructed daytime samples. Compare opaque native actor pixels with the final frame to detect detail lost in composition. The minimum visible person height is 47 logical pixels, axial car width 105 and bus width 174, with at least 70% matching. Occlusion, special palettes or custom poses may require another observation time or an adapted probe.
 
+- A roadCar uses a direction-dependent projected width. Check vehicle depth, tire contact and multiple materials. Track the same ID through short intervals at different signal phases. Examine actual turn, curb and lighting continuity with the [vehicle checks](vehicles.md).
 - Run `review ./city --release --report ./captures-day-night/report.json` to match the current `index.html` with the capture report. Without a report, `review` checks only sources and the plan. It can flag common sampling mistakes in legacy or custom code but cannot certify native detail there.
-- Door and boat checks use simulation state, position and terrain depth. Motion checks only establish that pixels changed. Watch the animation to identify who moved, whether doors opened in time and whether passengers stand on a moving deck. Compare key moments such as 2, 4 and 17 seconds and mid-voyage. Check each `signature` against photos. Inspect texture and visual hierarchy.
+- Door and boat checks use simulation state, position and terrain depth. The general motion flag only establishes that pixels changed. Vehicle tracks independently compare a stable ID across frames. Watch the animation to identify who moved, whether doors opened in time and whether passengers stand on a moving deck. Compare key moments such as 2, 4 and 17 seconds and mid-voyage. Check each `signature` against photos. Inspect texture and visual hierarchy.
 - In the calibration scene use `atlas.seek("exchange",2,0,2.2)` and inspect `sample`, `doors`, `passengers`, `water` and `ferry` in `atlas.inspect()`. Try door taps, water taps, follow, pause and resume. Verify what the final frame shows independently of registered door counts and source sprite dimensions.
 
 ### Inspect the entry and the streets between stops

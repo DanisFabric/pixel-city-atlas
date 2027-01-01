@@ -4,6 +4,8 @@ Use this guide when a user wants another city on the same page or a new destinat
 
 ## Define the extension
 
+Save one native host crop of a comparable subject before coding. Match person height, heading, zoom and lighting. Keep proven renderers for compatible cases. For a new angle or interaction, test the replacement beside this crop and in its most difficult real lane or entrance before expanding. Include the new city ID in traffic, contact and integration tests. A passing test for other cities proves nothing about the new scene. Use equivalent screenshots and object traces where Studio hooks are unavailable.
+
 - Administrative boundaries, land and visitor access may differ. Identify the main district and destinations reached by boat, transit or foot. Give a new island a shoreline, berth and return route. Mark the limits of exploration on overview maps.
 - First implement a continuous route that exposes likely problems. Try a tower entrance to a pier via a promenade, or a train platform to a diagonal crossing via stairs. Test entry, turns, arrival and return before adding more stops. The selector, geographic map, pixel map and camera should all reach the same destination.
 - Establish bounds and axes. Use [geographic checks](place.md) for main axes, diagonal streets, banks and bearings. Recheck links across independently compressed districts. Correct bearings can still hide buildings over roads, merged islands or backward piers.
