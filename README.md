@@ -4,11 +4,43 @@
 
 Pixel City Atlas follows the [Agent Skills specification](https://agentskills.io/specification). Use it with an agent that can read files and run Python 3, or build the bundled demo from a terminal.
 
-[Live demo](https://pixel-siliconvalley.vercel.app/) · [Install](#install) · [Prompts](#create-your-first-city) · [Offline demo](#run-the-offline-demo) · [MIT License](LICENSE)
+[One-shot examples](#one-shot-examples) · [Install](#install) · [Live demo](https://pixel-siliconvalley.vercel.app/) · [Prompts](#create-your-first-city) · [Offline demo](#run-the-offline-demo) · [MIT License](LICENSE)
 
-![Moviegoers step out under the illuminated Luna Cinema marquee as traffic passes at dusk](docs/luna-cinema.gif)
+## One-shot examples
 
-*Luna Cinema at dusk, a fictional scene included in the skill. [Still image](references/cinema-standard.png) · [Street plan](references/cinema-plan.json) · [Scene code](references/cinema-example.js)*
+**One prompt per agent, no follow-ups.** Two agents started in separate empty folders without the original city project or conversation history. Each checked and revised its own scene before delivery. The prompts below are condensed English translations.
+
+### Stanford Theatre · Palo Alto, California
+
+> Use Pixel City Atlas to make an explorable, offline pixel scene of the Stanford Theatre and a short stretch of University Avenue in Palo Alto.
+
+[![A moviegoer steps out beneath the Stanford Theatre marquee. At dusk, the sign lights up over traffic on University Avenue.](docs/one-shot/palo-alto.gif)](docs/one-shot/palo-alto.png)
+
+[**Download Palo Alto**](https://github.com/DanisFabric/pixel-city-atlas/raw/refs/heads/main/docs/one-shot/palo-alto.zip) · [Original opening screen](docs/one-shot/palo-alto.png)
+
+Watch the right-hand doors slide open. Tap the moviegoer carrying popcorn to follow them down the sidewalk.
+
+### Flatiron Building · Manhattan, New York
+
+> Use Pixel City Atlas to make an explorable, offline pixel scene of the Flatiron Building’s north tip, where Fifth Avenue and Broadway meet at 23rd Street.
+
+[![The Flatiron Building rises above a plaza with turquoise umbrellas. At night, a customer leaves the illuminated coffee shop as a yellow taxi passes.](docs/one-shot/flatiron.gif)](docs/one-shot/flatiron.png)
+
+[**Download Flatiron**](https://github.com/DanisFabric/pixel-city-atlas/raw/refs/heads/main/docs/one-shot/flatiron.zip) · [Original opening screen](docs/one-shot/flatiron.png)
+
+Choose **23rd Street** and look for the customer in a red cap. They step inside the glass storefront and return with a cup of coffee.
+
+Each ZIP contains the agent’s **unchanged first delivery** and editable source. Unzip it and open `index.html` in a browser.
+
+<details>
+<summary>How the previews were made and what the agents inferred</summary>
+
+Each GIF pairs two views recorded from the delivered page with the controls hidden. The opening screenshots show the original framing and controls. The downloads include the source references in `plan.json` and `CREDITS.txt`.
+
+- **Palo Alto** draws on a [2008 downtown map](https://www.mavam.com/lance/Downtown_PA_Map.pdf#page=1) and [BWChicago’s photograph of the theater](https://commons.wikimedia.org/wiki/File:Stanford_Theatre,_Palo_Alto,_CA_\(2771061609\).jpg) ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)). The agent imagined the rooftops and shops across the street.
+- **Flatiron** uses a [city plaza map](https://www.nyc.gov/assets/cecm/downloads/plaza-maps/mn-flatiron-plaza.pdf#page=1) and text descriptions from a [landmarks presentation](https://www.nyc.gov/assets/lpc/downloads/pdf/presentation-materials/20240521/175-Fifth-Avenue.pdf#page=7). The agent could not view the PDF photos directly. It compressed the building’s repeated floors and invented the coffee shop.
+
+</details>
 
 ## Install
 
@@ -141,6 +173,12 @@ Open `my-pier/index.html` directly in a browser. No server is needed.
 | Tap a passenger in line to follow them aboard. Tap the hull to ride the ferry. | Tap a walker to follow them past the clock tower. |
 
 Watch a cyclist brake, put a foot down and push off again. Tap the water to make ripples. Look for [two curved wakes](references/harbor-turn.png) on the ferry’s 72-second round trip. Choose **Exit** to release the camera.
+
+### Luna Cinema
+
+![Moviegoers step out under the illuminated Luna Cinema marquee as traffic passes at dusk](docs/luna-cinema.gif)
+
+*Luna Cinema at dusk, a fictional scene included in the skill. [Still image](references/cinema-standard.png) · [Street plan](references/cinema-plan.json) · [Scene code](references/cinema-example.js)*
 
 ## Make it your own
 
