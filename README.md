@@ -4,7 +4,7 @@
 
 [Live demo](https://pixel-siliconvalley.vercel.app/) · [Install](#install) · [Prompts](#create-your-first-city) · [Offline demo](#run-the-offline-demo)
 
-![Pedestrians walk past the glowing Luna Cinema marquee as buses and cars pass at dusk](docs/luna-cinema.gif)
+![Moviegoers step out under the illuminated Luna Cinema marquee as traffic passes at dusk](docs/luna-cinema.gif)
 
 *Luna Cinema at dusk, a fictional scene included in the skill. [Still image](references/cinema-standard.png) · [Street plan](references/cinema-plan.json) · [Scene code](references/cinema-example.js)*
 
@@ -113,12 +113,16 @@ Open `my-pier/index.html` directly in a browser. No server is needed.
 
 | [West Pier](references/pier-standard.png) | [Clock Market](references/street-standard.png) |
 | --- | --- |
-| ![Passengers board a white ferry at West Pier](references/pier-standard.png) | ![Pedestrians and cyclists outside Clock Market](references/street-standard.png) |
+| ![Passengers cross the gangway to a two-deck ferry at West Pier](docs/west-pier.png) | ![A dog walker passes the striped awning of Clock Market as a bus approaches](docs/clock-market.png) |
 | Tap a passenger in line to follow them aboard. Tap the hull to ride the ferry. | Tap a walker to follow them past the clock tower. |
 
 Watch a cyclist brake, put a foot down and push off again. Tap the water to make ripples. Look for [two curved wakes](references/harbor-turn.png) on the ferry’s 72-second round trip. Choose **Exit** to release the camera.
 
 ## Make it your own
+
+![Six pixel characters wave, blink, walk, take a photo and turn around](docs/street-life.gif)
+
+*Explore the [40 characters](references/people.png) or try the [wardrobe and animation examples](references/studio.md#people-and-timing).*
 
 Edit `my-pier/plan.json` to move places and routes. Use `my-pier/scene.js` to draw buildings and animate street life. Ask Codex to rebuild and review, or run these commands in the terminal you used for the demo.
 
