@@ -158,6 +158,8 @@ python3 "$SKILL/scripts/atlas.py" review ./my-pier
 | What you want to change | Guides |
 | --- | --- |
 | Street layout and landmarks | [Maps and photographs](references/place.md) · [Geography checks](references/kit.md) · [Landmark details](references/landmarks.md) |
+| Regional architecture | [Design from local evidence](references/frontage.md) · [Inspect ordinary streets](references/review.md#inspect-the-entry-and-the-streets-between-stops) |
+| Everyday interactions | [Plan physical contact](references/life.md#anchor-an-everyday-action) · [Capture an action in stages](references/review.md#check-an-action-at-its-contact-point) |
 | People, traffic and boats | [Faces and movement](references/life.md#draw-a-person-who-can-turn) · [40 characters](references/people.png) · [Shibuya crossings](references/shibuya.md) · [Ferries and water](references/water.md) |
 | More cities and sound | [City switching](references/cities.md) · [City soundtracks](references/music.md) |
 | The finished project | [Build and release](references/studio.md) · [Visual review](references/review.md) |

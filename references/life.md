@@ -8,6 +8,25 @@
 - Give each tree a stable seed. Build roots, trunk, branches and a canopy of varying density. Match local species and season. Check the final composite for blocked signs, entrances, bridgeheads and sculptures. Define vehicle types by axles, wheel arches, overhangs, beltline, roof and glazing. Recompute lights, lit faces, plates and wheel occlusion after turns.
 - Share an elevation model among terrain, water and paths. Start bridges with shoreline and abutments, then add ramps, beams, piers, deck, railings and joints. Clip ripples to visible water. Sample one deck height curve under every pedestrian. Leave space below for boats, roads and shadows on separate layers.
 
+## Anchor an everyday action
+
+Study an actual use of the place. One local routine seen from the opening camera can tell the viewer more than many unrelated walkers. In an animated neighborhood, give the main street a shared activity and a contrasting rhythm on an ordinary connecting street. Choose each from the local references. Use the destination project's own drawing code and poses.
+
+![In Shibuya, a customer reaches, crouches and leaves with the purchase](drinks.png)
+
+Inspect the customer at the machine across all three views. Look for a specific change of ownership. Apply this level of attention to the local activity. The machine and costume belong to this reference.
+
+| Phase | Draw and test |
+| --- | --- |
+| Approach | Identify the actor, intent and target. Walk to a reachable spot, turn and plant the feet. Sit with the hip on the seat and a clear knee path if appropriate. |
+| Contact | Anchor the object to the same wrist used by the pose. Trace the shoulder, elbow, fingers and contact point in adjacent frames. Change the forearm with the hand. A glance alone cannot move an object. |
+| Release | At the transfer frame both coordinates must agree. Give the object a single owner, such as a hand, a surface or another person. Show the receiving hand, a changed count or a visible response. |
+| Consequence | Follow the same person or prop into the next task. Have a plausible way to recover the starting state. Check a full loop and a second trigger during recovery. |
+
+A tap can start or influence the action. Verify a visible response with dialogue and overlays hidden. Stagger by role and use one scene clock. Test that pausing, seeking backward and following someone else preserve the state. Show independent uses of the street without forcing unrelated residents into synchronized motions.
+
+For the featured exchange, use [fixed action strips](review.md#check-an-action-at-its-contact-point). Watch normal speed as well. Inspect the hand, the object and its new resting point, especially when a passerby crosses in front. Redraw any missing contact pose before adding secondary particles.
+
 ## Learn motion from a reference
 
 Sample the supplied footage at normal speed and step through the changes of support. Note what stays still, what leads the movement and what follows. For a rider stopping, track the wheel contact, hips, pedal and supporting shoe separately. For a passenger boarding, track the ticket holder, the gap at the rail and the relative heights of the three walking surfaces. Use the local city's vehicles, clothing and signs. Keep the reference clip out of generated assets.

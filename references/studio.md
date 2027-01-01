@@ -39,9 +39,11 @@ A project depicting the Bund used the same source poses as the atlas, but resamp
 
 Projection is `[a-b,(a+b)/2-z]`. Use `Pixel.flat`, `wall`, `face`, `box`, `line`, `cyl`, `disk` and `sprite`. Combine RGB integers with `Pixel.bulb`, `neon`, `cold` or `wave` using bitwise OR. The engine handles projection, shadows, reflections, depth and materials. Set `Pixel.seed` per block. Inspect `Object.keys(Props)` for names without reading the encoded `art.js`. Retain `NB3-LICENSES.txt`.
 
+For built-up neighborhoods, follow [Local building standards](frontage.md). Write project-specific drawing functions from the observed footprint, section, bay spacing, roof and street use. Test a return wall, ordinary connecting street and occupied threshold. Use the sample buildings to check scale and depth.
+
 ### Streets and vehicles
 
-- `District.block(i,j,(a,b)=>{…})` supplies roads, paving, lamps, crossings and street trees. A block spans 736 units from `[736*i,736*j]`. Keep main structures roughly within relative coordinates 140–574 and walking lanes near 116 and 602. Grid traffic uses nonnegative cells. Negative cells can provide scenery. Use `District.row(a,b,['CAFE','BOOKS','TEA'],1)` for supporting buildings. Design a distinct mass, facade and entrance activity for each landmark.
+- `District.block(i,j,(a,b)=>{…})` supplies roads, paving, lamps, crossings and street trees. A block spans 736 units from `[736*i,736*j]`. Keep main structures roughly within relative coordinates 140–574 and walking lanes near 116 and 602. Grid traffic uses nonnegative cells. Negative cells can provide scenery. The fictional `District.row` demonstrates placement. Draw the local supporting buildings in the destination project. Design a distinct mass, facade and entrance activity for each landmark.
 - On irregular shorelines, draw polygons, steps and parcels directly. Use `Street.walk(a,b,u,v,count,z,lane)` for straight paths, `Street.bench(a,b,side,occupied,z)` for seating, `Street.tree(a,b,type)` for trees and `Street.glow(a,b,z,radius,kind)` for local light.
 - For custom lanes, call `actors.vehicle(a,b,z,id,axis,reverse,braking,type)` with axis 0 along a or 1 along b and type `car`, `taxi` or `bus`. Supply positions, braking and direction according to signals. For grid traffic use `Street.edge(i,j,axis)` and `Street.data.leftTraffic`. Set `plan.busLabel` and `busLine` for signs. Edit models in `vehicles.js`.
 - The grid also uses `Riders.get(kind,rev,index)` in `vehicles.js`. It generates a 64 × 88 color and height pair on demand for four commuters, two headings and 27 crank, stop and push-off poses. See [rider motion](life.md). Check Clock Market at 10 and 10.72 seconds with zoom 2.1.
@@ -104,6 +106,8 @@ The [cinema and record shop scene](cinema-example.js) and [matching plan](cinema
 
 ## Acceptance checks
 
+For a lived-in street, add [actionChecks](review.md#check-an-action-at-its-contact-point) at the contact point of the main timed activity. Compare the strip to the intended [physical action](life.md#anchor-an-everyday-action) after capture. Check tap-only actions directly in the running scene.
+
 In `plan.checks` choose times and locations with unobstructed targets. Include at least one close view, for example `[{"place":"main","zoom":2.1,"time":3.5,"expect":["person","car","door"]}]`. Allowed targets are `person`, `car`, `bus`, `rider`, `door`, `water`, `ferry`, `passenger`, `seated` and `motion`. Use `"camera":"ferry"` for a check that moves with the ship. The default camera stays at the named place. Use `traffic:false` for truly car-free scenes and `population:false` for unpopulated scenes. Keep checks for every expected feature even when they fail.
 
 ```sh
@@ -113,4 +117,4 @@ node "$SKILL/scripts/capture.cjs" ./city ./review-01
 python3 "$SKILL/scripts/atlas.py" review ./city --release --report ./review-01/report.json
 ```
 
-The last two steps need compatible Node.js, Playwright and Chromium. If Node 18 cannot load Playwright, use its matching runtime. Node 24 has been tested. Point `CHROME` to an existing browser executable if needed. Without these tools, manually inspect the same views in a browser and report the actual checks. Follow the [review checklist](review.md). Keep `study` on the calibration scene and omit `--release` there. Automated checks cannot establish authenticity or artistic quality.
+The last two steps need compatible Node.js, Playwright and Chromium. If Node 18 cannot load Playwright, use its matching runtime. Node 24 has been tested. Point `CHROME` to an existing browser executable if needed. Without these tools, manually inspect the same views in a browser and report the actual checks. Inspect [entry and street sheets](review.md#inspect-the-entry-and-the-streets-between-stops) alongside full-resolution stops, action strips and the [review checklist](review.md). Keep `study` on the calibration scene and omit `--release` there. Automated checks cannot establish authenticity or artistic quality.

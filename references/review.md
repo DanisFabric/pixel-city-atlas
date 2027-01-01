@@ -36,6 +36,29 @@ Studio also uses `plan.checks` to capture close pairs 0.72 seconds apart at 1366
 - Door and boat checks use simulation state, position and terrain depth. Motion checks only establish that pixels changed. Watch the animation to identify who moved, whether doors opened in time and whether passengers stand on a moving deck. Compare key moments such as 2, 4 and 17 seconds and mid-voyage. Check each `signature` against photos. Inspect texture and visual hierarchy.
 - In the calibration scene use `atlas.seek("exchange",2,0,2.2)` and inspect `sample`, `doors`, `passengers`, `water` and `ferry` in `atlas.inspect()`. Try door taps, water taps, follow, pause and resume. Verify what the final frame shows independently of registered door counts and source sprite dimensions.
 
+### Inspect the entry and the streets between stops
+
+Open `entry-1280.png` and `entry-390.png` first. Studio captures a fresh load at each size before the test camera takes over, with reduced motion requested to hold the image when supported. The ordinary stop captures can have a different zoom. Also open normally with motion enabled, play through the first event and repeat the actual touch path. Test the following observations.
+
+- Can a viewer tell where people can go, what is happening and how to get closer? Frame the activity with a foreground edge, a clear interaction and an inhabited return. Keep a whole body, its contact surface and the route into the scene readable beneath the controls. Compare the same action to a quality reference at similar **displayed** person height.
+- Inspect `streets-01.png` and subsequent sheets. Each row follows plan order. The middle thumbnail uses the stop's aim at 1.75×. The sides sample street level about three quarters of a view left and right of the anchor. The report gives the actual projected centers after clamping. Repeated views at a map limit are possible. These samples diagnose visual continuity. Trace actual routes and connections separately.
+- Find the weakest panel. Look for cloned roof equipment, identical wear or lighting repeated across unrelated properties, a sudden change in detail behind the hero corner, exposed ground or a roof cutting off the only action. Preserve uniform construction when the source shows it. Break accidental repetition at its source in the footprint sequence, use, age or occupation, then compare the same view again.
+- If your engine lacks the Studio camera hooks, pan and capture these views manually. Keep a matched pair of the weakest street before and after repair. Test one ordinary walk at real speed with the UI visible. For follow mode, measure the longest continuous loss of the subject's head and torso along the route. Inspect that interval and any loss during a key gesture. Separate intentional interiors from accidental roof occlusion. Adjust the path, sight line or camera framing, then replay the same interval. A marker can help with orientation while a subject is intentionally indoors.
+
+### Check an action at its contact point
+
+For a Studio project add `actionChecks` to the top level of `plan.json` for the everyday action the user should notice. Pick the **actual** times at approach, contact and consequence. This fictional example describes a parcel exchange.
+
+```json
+"actionChecks": [
+  {"place":"post","at":[980,1114,33],"radius":56,"times":[2.4,2.85,3.2,4.1],"watch":"The clerk lets go as the customer grips the parcel and turns away."}
+]
+```
+
+- `at` is the world point [a,b,z] where contact occurs. Set `radius` to 12–160 logical pixels around the point (default 64), `zoom` to 0.76–4.4 (default 1.6) and `times` to 3–5 increasing seconds. Select a stop that keeps the entire crop in view. Normal checks and the release procedure still apply.
+- Rebuild and capture. Inspect `action-01.png` and subsequent strips in time order. Each panel magnifies the same composited region at 2×. A fully unchanged pair or a change after rewinding to the first frame fails review. If a deliberate hold looks the same, sample its beginning and the next meaningful pose.
+- **Judge contact by eye.** Passing traffic, a blink or a moving shadow inside the crop can register change while the main action is broken. Follow each hand, the object and the receiver. Compare both sides of the transfer. Fix the pose or the path if an object floats, duplicates or disappears. For tap-only events capture the same phases after a real tap in the browser, since seeking clears temporary input.
+
 ### Check the cast before street occlusion
 
 In populated projects using the current Studio renderer, `capture.cjs` also writes `people.png`. The top shows everyone standing. The four strips below show each selected character turning, blinking and waving. `simulation.people.samples` lists their IDs, starting with a custom `portrait:true` character when available. Compare the [reference sheet](people.png) and [face corrections](life.md#faces-and-expressions), then find those people in the street at normal zoom.

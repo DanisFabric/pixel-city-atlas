@@ -238,6 +238,16 @@ def review(path,plan,release,report):
         need(number(q.get("time")) and q["time"]>=0 and number(q.get("zoom")) and .76<=q["zoom"]<=4.4,"Check time or zoom out of range")
         ex=q.get("expect")
         need(isinstance(ex,list) and ex and all(text(k) and k in kinds for k in ex),"Invalid check expectations")
+    actions=plan.get("actionChecks",[])
+    need(isinstance(actions,list),"actionChecks must be a list")
+    for q in actions:
+        need(isinstance(q,dict) and text(q.get("place")) and q["place"] in ids,"Action needs a place ID")
+        need(text(q.get("watch")) and vec(q.get("at"),3),"Describe the interaction in watch and set at=[a,b,z] at contact")
+        times=q.get("times")
+        need(isinstance(times,list) and 3<=len(times)<=5 and all(number(t) and t>=0 for t in times)
+             and all(a<b for a,b in zip(times,times[1:])),"Use 3 to 5 increasing action times in seconds")
+        need(type(q.get("radius",64)) is int and 12<=q.get("radius",64)<=160,"Action radius must be 12 to 160 pixels")
+        need(number(q.get("zoom",1.6)) and .76<=q.get("zoom",1.6)<=4.4,"Action zoom out of range")
     if release:
         scene=read(path/"scene.js")
         need(not plan.get("study"), "Calibration only. Replace study geometry, plan and checks, then remove study.")
@@ -261,6 +271,12 @@ def review(path,plan,release,report):
              "Captures are stale. Capture the rebuilt page.")
         need(result.get("errors")==[] and len(result.get("details",[]))==len(checks)
              and len(result.get("files",[]))==len(ids)*6,"Incomplete or failed capture. Inspect report.")
+        if actions:
+            recorded=result.get("actions",[])
+            need(isinstance(recorded,list) and len(recorded)==len(actions) and all(
+                 isinstance(x,dict) and x.get("check")==q and x.get("drift")==0 and
+                 vec(x.get("changes"),len(q["times"])-1) and min(x["changes"])>0
+                 for x,q in zip(recorded,actions)),"Incomplete action evidence. Inspect the action strips and run capture again.")
         print("Matched browser report and build.")
     else:
         print("Source checks only. Review the final composite and interaction timeline separately.")
