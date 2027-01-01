@@ -1,5 +1,6 @@
 ---
 name: pixel-city-atlas
+license: MIT
 description: "Build or refine explorable isometric pixel cities based on real places. Use for a new district, a walkable map, an additional city in an existing atlas, or corrections to landmarks, street life, waterfronts and transit. Includes an offline browser engine, NB3 Pixel Craft integration for custom art, and guidance on spatial audio and city-specific soundtracks. For individual sprites, ordinary map lookups or travel advice, choose a more specific workflow."
 ---
 

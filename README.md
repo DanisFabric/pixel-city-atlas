@@ -4,7 +4,7 @@
 
 Pixel City Atlas follows the [Agent Skills specification](https://agentskills.io/specification). Use it with an agent that can read files and run Python 3, or build the bundled demo from a terminal.
 
-[Live demo](https://pixel-siliconvalley.vercel.app/) · [Install](#install) · [Prompts](#create-your-first-city) · [Offline demo](#run-the-offline-demo)
+[Live demo](https://pixel-siliconvalley.vercel.app/) · [Install](#install) · [Prompts](#create-your-first-city) · [Offline demo](#run-the-offline-demo) · [MIT License](LICENSE)
 
 ![Moviegoers step out under the illuminated Luna Cinema marquee as traffic passes at dusk](docs/luna-cinema.gif)
 
@@ -168,4 +168,8 @@ Thanks to [cayden970207 and the NB3 Pixel Craft contributors](https://github.com
 
 By default, `atlas.py new` checks for all four skills and attempts to install any missing ones from a [pinned revision](https://github.com/cayden970207/nb3-pixel-craft/tree/532beffb69c577d1834813aa3d137dec07f5605c). Use `--offline` to skip installation and keep the built-in art. See [NB3 setup](references/nb3.md) to reuse an existing checkout or choose where to install it. Custom artwork may require extra tools such as Pillow.
 
-[Custom artwork and imports](references/nb3.md) · [Bundled license notices](assets/studio/NB3-LICENSES.txt)
+## License
+
+Pixel City Atlas is available under the [MIT License](LICENSE). Copyright © 2026–2027 DanisFabric.
+
+Bundled NB3 Pixel Craft materials retain their original terms. See the [NB3 license notices](assets/studio/NB3-LICENSES.txt) for details and exceptions.
