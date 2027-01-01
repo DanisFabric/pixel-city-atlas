@@ -14,9 +14,9 @@ Pixel City Atlas follows the [Agent Skills specification](https://agentskills.io
 
 > Use Pixel City Atlas to make an explorable, offline pixel scene of the Stanford Theatre and a short stretch of University Avenue in Palo Alto.
 
-[![A moviegoer steps out beneath the Stanford Theatre marquee. At dusk, the sign lights up over traffic on University Avenue.](docs/one-shot/palo-alto.gif)](docs/one-shot/palo-alto.png)
+[![A moviegoer steps out beneath the Stanford Theatre marquee. At dusk, the sign lights up over traffic on University Avenue.](https://github.com/DanisFabric/pixel-city-atlas/releases/download/showcase-v1/palo-alto.gif)](https://github.com/DanisFabric/pixel-city-atlas/releases/download/showcase-v1/palo-alto.png)
 
-[**Download Palo Alto**](https://github.com/DanisFabric/pixel-city-atlas/raw/refs/heads/main/docs/one-shot/palo-alto.zip) · [Original opening screen](docs/one-shot/palo-alto.png)
+[**Download Palo Alto**](https://github.com/DanisFabric/pixel-city-atlas/releases/download/showcase-v1/palo-alto.zip) · [Original opening screen](https://github.com/DanisFabric/pixel-city-atlas/releases/download/showcase-v1/palo-alto.png)
 
 Watch the right-hand doors slide open. Tap the moviegoer carrying popcorn to follow them down the sidewalk.
 
@@ -24,13 +24,13 @@ Watch the right-hand doors slide open. Tap the moviegoer carrying popcorn to fol
 
 > Use Pixel City Atlas to make an explorable, offline pixel scene of the Flatiron Building’s north tip, where Fifth Avenue and Broadway meet at 23rd Street.
 
-[![The Flatiron Building rises above a plaza with turquoise umbrellas. At night, a customer leaves the illuminated coffee shop as a yellow taxi passes.](docs/one-shot/flatiron.gif)](docs/one-shot/flatiron.png)
+[![The Flatiron Building rises above a plaza with turquoise umbrellas. At night, a customer leaves the illuminated coffee shop as a yellow taxi passes.](https://github.com/DanisFabric/pixel-city-atlas/releases/download/showcase-v1/flatiron.gif)](https://github.com/DanisFabric/pixel-city-atlas/releases/download/showcase-v1/flatiron.png)
 
-[**Download Flatiron**](https://github.com/DanisFabric/pixel-city-atlas/raw/refs/heads/main/docs/one-shot/flatiron.zip) · [Original opening screen](docs/one-shot/flatiron.png)
+[**Download Flatiron**](https://github.com/DanisFabric/pixel-city-atlas/releases/download/showcase-v1/flatiron.zip) · [Original opening screen](https://github.com/DanisFabric/pixel-city-atlas/releases/download/showcase-v1/flatiron.png)
 
 Choose **23rd Street** and look for the customer in a red cap. They step inside the glass storefront and return with a cup of coffee.
 
-Each ZIP contains the agent’s **unchanged first delivery** and editable source. Unzip it and open `index.html` in a browser.
+Each ZIP contains the agent’s **unchanged first delivery** and editable source. Unzip it and open `index.html` in a browser. The [showcase release](https://github.com/DanisFabric/pixel-city-atlas/releases/tag/showcase-v1) holds the animations, screenshots and example projects separately from the skill.
 
 <details>
 <summary>How the previews were made and what the agents inferred</summary>
@@ -44,7 +44,7 @@ Each GIF pairs two views recorded from the delivered page with the controls hidd
 
 ## Install
 
-Use the [Skills CLI](https://github.com/vercel-labs/skills) and select your agent. Omit `-g` for a project installation.
+Use the [Skills CLI](https://github.com/vercel-labs/skills) and select your agent. The CLI finds [the skill](skills/pixel-city-atlas/SKILL.md) in `skills/pixel-city-atlas/`. Omit `-g` for a project installation.
 
 ```sh
 npx skills add DanisFabric/pixel-city-atlas -g
@@ -65,13 +65,15 @@ Start a session in an empty project and ask for **Pixel City Atlas** by name. Cl
 <details>
 <summary>Other agents and manual installation</summary>
 
-Clone the repository or [download the ZIP](https://github.com/DanisFabric/pixel-city-atlas/archive/refs/heads/main.zip) and rename the extracted folder to `pixel-city-atlas`. Point your agent to the local `SKILL.md` and ask it to follow the instructions. If your agent has its own skills directory, place the folder there under the name `pixel-city-atlas`.
+[Download the repository ZIP](https://github.com/DanisFabric/pixel-city-atlas/archive/refs/heads/main.zip) and extract it, or make a shallow clone to skip historical showcase files.
 
 ```sh
-git clone https://github.com/DanisFabric/pixel-city-atlas.git
+git clone --depth 1 https://github.com/DanisFabric/pixel-city-atlas.git
 ```
 
-Keep `scripts/`, `assets/` and `references/` beside `SKILL.md`. The `agents/openai.yaml` file supplies optional Codex metadata. You can also follow the [offline demo](#run-the-offline-demo) without an agent.
+Copy the entire [`skills/pixel-city-atlas/`](skills/pixel-city-atlas/) folder from the repository into your agent’s skills directory. The installed file should be at `<skills-directory>/pixel-city-atlas/SKILL.md`. Keep `agents/`, `scripts/`, `assets/`, `references/` and `LICENSE` beside it.
+
+You can also point an agent directly at [SKILL.md](skills/pixel-city-atlas/SKILL.md) in the checkout or run the [offline demo](#run-the-offline-demo) from a terminal.
 
 </details>
 
@@ -81,7 +83,7 @@ Keep `scripts/`, `assets/` and `references/` beside `SKILL.md`. The `agents/open
 ```text
 $skill-installer Install from GitHub
 --repo DanisFabric/pixel-city-atlas
---path . --name pixel-city-atlas
+--path skills/pixel-city-atlas
 ```
 
 </details>
@@ -90,7 +92,7 @@ The [offline demo](#run-the-offline-demo) uses only Python 3 and the bundled art
 
 ## Create your first city
 
-The [original atlas](https://pixel-siliconvalley.vercel.app/) covers Silicon Valley, Manhattan and Shibuya. Start your own project with one of these walks or rides. The [skill](SKILL.md) guides your agent through checking maps, comparing photos and testing the route in a browser.
+The [original atlas](https://pixel-siliconvalley.vercel.app/) covers Silicon Valley, Manhattan and Shibuya. Start your own project with one of these walks or rides. The [skill](skills/pixel-city-atlas/SKILL.md) guides your agent through checking maps, comparing photos and testing the route in a browser.
 
 **Shibuya · Cross with the crowd**
 
@@ -145,12 +147,12 @@ open the local page.
 <details>
 <summary>Run the demo yourself from a terminal</summary>
 
-Run these commands beside a clone named `pixel-city-atlas`. For an installed copy, set `SKILL` to the directory containing `SKILL.md` instead. A shared user installation typically lives at `$HOME/.agents/skills/pixel-city-atlas`. Choose a new or empty `my-pier` directory.
+Run these commands from the repository root. For an installed copy, set `SKILL` to the directory containing `SKILL.md` instead. A shared user installation typically lives at `$HOME/.agents/skills/pixel-city-atlas`. Choose a new or empty `my-pier` directory.
 
 **macOS and Linux**
 
 ```sh
-SKILL="$PWD/pixel-city-atlas"
+SKILL="$PWD/skills/pixel-city-atlas"
 python3 "$SKILL/scripts/atlas.py" new ./my-pier --waterfront --offline
 python3 "$SKILL/scripts/atlas.py" review ./my-pier
 ```
@@ -158,7 +160,7 @@ python3 "$SKILL/scripts/atlas.py" review ./my-pier
 **Windows PowerShell**
 
 ```powershell
-$SKILL = (Resolve-Path ./pixel-city-atlas).Path
+$SKILL = (Resolve-Path ./skills/pixel-city-atlas).Path
 py -3 "$SKILL/scripts/atlas.py" new ./my-pier --waterfront --offline
 py -3 "$SKILL/scripts/atlas.py" review ./my-pier
 ```
@@ -167,24 +169,24 @@ Open `my-pier/index.html` directly in a browser. No server is needed.
 
 </details>
 
-| [West Pier](references/pier-standard.png) | [Clock Market](references/street-standard.png) |
+| [West Pier](skills/pixel-city-atlas/references/pier-standard.png) | [Clock Market](skills/pixel-city-atlas/references/street-standard.png) |
 | --- | --- |
-| ![Passengers cross the gangway to a two-deck ferry at West Pier](docs/west-pier.png) | ![A dog walker passes the striped awning of Clock Market as a bus approaches](docs/clock-market.png) |
+| ![Passengers cross the gangway to a two-deck ferry at West Pier](https://github.com/DanisFabric/pixel-city-atlas/releases/download/showcase-v1/west-pier.png) | ![A dog walker passes the striped awning of Clock Market as a bus approaches](https://github.com/DanisFabric/pixel-city-atlas/releases/download/showcase-v1/clock-market.png) |
 | Tap a passenger in line to follow them aboard. Tap the hull to ride the ferry. | Tap a walker to follow them past the clock tower. |
 
-Watch a cyclist brake, put a foot down and push off again. Tap the water to make ripples. Look for [two curved wakes](references/harbor-turn.png) on the ferry’s 72-second round trip. Choose **Exit** to release the camera.
+Watch a cyclist brake, put a foot down and push off again. Tap the water to make ripples. Look for [two curved wakes](skills/pixel-city-atlas/references/harbor-turn.png) on the ferry’s 72-second round trip. Choose **Exit** to release the camera.
 
 ### Luna Cinema
 
-![Moviegoers step out under the illuminated Luna Cinema marquee as traffic passes at dusk](docs/luna-cinema.gif)
+![Moviegoers step out under the illuminated Luna Cinema marquee as traffic passes at dusk](https://github.com/DanisFabric/pixel-city-atlas/releases/download/showcase-v1/luna-cinema.gif)
 
-*Luna Cinema at dusk, a fictional scene included in the skill. [Still image](references/cinema-standard.png) · [Street plan](references/cinema-plan.json) · [Scene code](references/cinema-example.js)*
+*Luna Cinema at dusk, a fictional scene included in the skill. [Still image](skills/pixel-city-atlas/references/cinema-standard.png) · [Street plan](skills/pixel-city-atlas/references/cinema-plan.json) · [Scene code](skills/pixel-city-atlas/references/cinema-example.js)*
 
 ## Make it your own
 
-![Six pixel characters wave, blink, walk, take a photo and turn around](docs/street-life.gif)
+![Six pixel characters wave, blink, walk, take a photo and turn around](https://github.com/DanisFabric/pixel-city-atlas/releases/download/showcase-v1/street-life.gif)
 
-*Explore the [40 characters](references/people.png) or try the [wardrobe and animation examples](references/studio.md#people-and-timing).*
+*Explore the [40 characters](skills/pixel-city-atlas/references/people.png) or try the [wardrobe and animation examples](skills/pixel-city-atlas/references/studio.md#people-and-timing).*
 
 Edit `my-pier/plan.json` to move places and routes. Use `my-pier/scene.js` to draw buildings and animate street life. Ask your agent to rebuild and review, or use the same terminal as above. In PowerShell, replace `python3` with `py -3`.
 
@@ -195,21 +197,21 @@ python3 "$SKILL/scripts/atlas.py" review ./my-pier
 
 | What you want to change | Guides |
 | --- | --- |
-| Street layout and landmarks | [Maps and photographs](references/place.md) · [Geography checks](references/kit.md) · [Landmark details](references/landmarks.md) |
-| Regional architecture | [Design from local evidence](references/frontage.md) · [Inspect ordinary streets](references/review.md#inspect-the-entry-and-the-streets-between-stops) |
-| Everyday interactions | [Plan physical contact](references/life.md#anchor-an-everyday-action) · [Capture an action in stages](references/review.md#check-an-action-at-its-contact-point) |
-| People, traffic and boats | [Faces and movement](references/life.md#draw-a-person-who-can-turn) · [40 characters](references/people.png) · [Shibuya crossings](references/shibuya.md) · [Ferries and water](references/water.md) |
-| More cities and sound | [City switching](references/cities.md) · [City soundtracks](references/music.md) |
-| The finished project | [Build and release](references/studio.md) · [Visual review](references/review.md) |
+| Street layout and landmarks | [Maps and photographs](skills/pixel-city-atlas/references/place.md) · [Geography checks](skills/pixel-city-atlas/references/kit.md) · [Landmark details](skills/pixel-city-atlas/references/landmarks.md) |
+| Regional architecture | [Design from local evidence](skills/pixel-city-atlas/references/frontage.md) · [Inspect ordinary streets](skills/pixel-city-atlas/references/review.md#inspect-the-entry-and-the-streets-between-stops) |
+| Everyday interactions | [Plan physical contact](skills/pixel-city-atlas/references/life.md#anchor-an-everyday-action) · [Capture an action in stages](skills/pixel-city-atlas/references/review.md#check-an-action-at-its-contact-point) |
+| People, traffic and boats | [Faces and movement](skills/pixel-city-atlas/references/life.md#draw-a-person-who-can-turn) · [Vehicles](skills/pixel-city-atlas/references/vehicles.md) · [40 characters](skills/pixel-city-atlas/references/people.png) · [Shibuya crossings](skills/pixel-city-atlas/references/shibuya.md) · [Ferries and water](skills/pixel-city-atlas/references/water.md) |
+| More cities and sound | [City switching](skills/pixel-city-atlas/references/cities.md) · [City soundtracks](skills/pixel-city-atlas/references/music.md) |
+| The finished project | [Build and release](skills/pixel-city-atlas/references/studio.md) · [Visual review](skills/pixel-city-atlas/references/review.md) |
 
 ## NB3 Pixel Craft
 
 Thanks to [cayden970207 and the NB3 Pixel Craft contributors](https://github.com/cayden970207/nb3-pixel-craft) for the character, paper doll, prop and scene tools.
 
-By default, `atlas.py new` checks for all four skills and attempts to install any missing ones from a [pinned revision](https://github.com/cayden970207/nb3-pixel-craft/tree/532beffb69c577d1834813aa3d137dec07f5605c). Use `--offline` to skip installation and keep the built-in art. See [NB3 setup](references/nb3.md) to reuse an existing checkout or choose where to install it. Custom artwork may require extra tools such as Pillow.
+By default, `atlas.py new` checks for all four skills and attempts to install any missing ones from a [pinned revision](https://github.com/cayden970207/nb3-pixel-craft/tree/532beffb69c577d1834813aa3d137dec07f5605c). Use `--offline` to skip installation and keep the built-in art. See [NB3 setup](skills/pixel-city-atlas/references/nb3.md) to reuse an existing checkout or choose where to install it. Custom artwork may require extra tools such as Pillow.
 
 ## License
 
 Pixel City Atlas is available under the [MIT License](LICENSE). Copyright © 2026–2027 DanisFabric.
 
-Bundled NB3 Pixel Craft materials retain their original terms. See the [NB3 license notices](assets/studio/NB3-LICENSES.txt) for details and exceptions.
+Bundled NB3 Pixel Craft materials retain their original terms. See the [NB3 license notices](skills/pixel-city-atlas/assets/studio/NB3-LICENSES.txt) for details and exceptions.
