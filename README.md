@@ -130,7 +130,7 @@ python3 "$SKILL/scripts/atlas.py" review ./my-pier
 | What you want to change | Guides |
 | --- | --- |
 | Street layout and landmarks | [Maps and photographs](references/place.md) · [Geography checks](references/kit.md) · [Landmark details](references/landmarks.md) |
-| People, traffic and boats | [Everyday movement](references/life.md) · [Shibuya crossings](references/shibuya.md) · [Ferries and water](references/water.md) |
+| People, traffic and boats | [Faces and movement](references/life.md#draw-a-person-who-can-turn) · [40 characters](references/people.png) · [Shibuya crossings](references/shibuya.md) · [Ferries and water](references/water.md) |
 | More cities and sound | [City switching](references/cities.md) · [City soundtracks](references/music.md) |
 | The finished project | [Build and release](references/studio.md) · [Visual review](references/review.md) |
 

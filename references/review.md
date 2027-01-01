@@ -36,6 +36,14 @@ Studio also uses `plan.checks` to capture close pairs 0.72 seconds apart at 1366
 - Door and boat checks use simulation state, position and terrain depth. Motion checks only establish that pixels changed. Watch the animation to identify who moved, whether doors opened in time and whether passengers stand on a moving deck. Compare key moments such as 2, 4 and 17 seconds and mid-voyage. Check each `signature` against photos. Inspect texture and visual hierarchy.
 - In the calibration scene use `atlas.seek("exchange",2,0,2.2)` and inspect `sample`, `doors`, `passengers`, `water` and `ferry` in `atlas.inspect()`. Try door taps, water taps, follow, pause and resume. Verify what the final frame shows independently of registered door counts and source sprite dimensions.
 
+### Check the cast before street occlusion
+
+In populated projects using the current Studio renderer, `capture.cjs` also writes `people.png`. The top shows everyone standing. The four strips below show each selected character turning, blinking and waving. `simulation.people.samples` lists their IDs, starting with a custom `portrait:true` character when available. Compare the [reference sheet](people.png) and [face corrections](life.md#faces-and-expressions), then find those people in the street at normal zoom.
+
+- The default 40 characters yield 6,880 pose checks and 4,800 visible wrist checks. Compare idle and blink pixels across eight headings. Expect `2, 2, 1, 0, 0, 0, 1, 2` separate eye regions with matching top and bottom rows for pairs. A stray changing pixel can indicate a moving fringe, lens or cheek.
+- Inspect `simulation.people.problems` for clipped poses, misplaced feet, detached wave pixels and empty wrist anchors. These checks cannot judge an expression or tell whether a bag is on the correct side of an opaque coat. Inspect the moving composite as well. Adapt the tests for intentional masks, different sheet layouts or airborne actions.
+- When porting a renderer, compare decoded pixels for matching IDs, costumes, headings and action phases. Map actions by meaning before comparing row numbers. Rebuild each city's local outfits and check both the generated sheet and the running page.
+
 ### Read the movement checks
 
 - For `rider` and `seated`, the current Studio probes both images in a pair. At least 70% of a native pose must match, with a visible height of 52 or 37 pixels respectively. Look for a bus hiding the second frame or controls covering shoes. These are example-scale thresholds. Adjust them for the actual subject and projection.

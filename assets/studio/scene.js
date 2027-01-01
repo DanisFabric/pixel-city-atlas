@@ -101,7 +101,9 @@ function paintCity(sites){
 function animateCity(t,sites,{person,routeWalker}){
  const [a,b]=sites.get('garden').at
  const f=t%7
- person(a+81,b-20,4,5,11,f<2?3:f<3?0:f<4.7?1:2,false,true)
+ // The east path keeps the camera and waving hand clear of the trees.
+ const wave=f>=5
+ person(a+143,b-96,4,5,wave?14:11,wave?wavePose((f-5)/2):f<2?3:f<3?0:f<4.5?1:0,false,true)
  const [g,h]=sites.get('exchange').at
  routeWalker('errands',18,[[0,g+304,h-388,4],[8,g+304,h-112,4],[10,g+304,h-112,4],[16,g+304,h-320,4],[18,g+304,h-388,4]],t,3)
  const [u,v]=sites.get('dock').at

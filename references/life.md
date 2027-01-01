@@ -16,15 +16,30 @@ Save a matching camera and simulation time before changing the scene. If the fig
 
 ## Draw a person who can turn
 
-- At the Studio scale of roughly 55–60 pixels, get the head, shoulder slope, hips and shoe lengths readable first. Draw the brow, cheek, chin and ear separately in front, three-quarter and profile views. Show the nape on the back view. Keep a consistent light source across all eight headings. Vary hair silhouette, skin value, garment cut, shoes and carried items independently. Test light cuffs against glass and dark hair against night windows.
-- Pin the feet to the walking plane. Use distance along the route for stride phase and the simulation clock for blinking and breathing. A planted heel rolls toward the toe while the opposite knee bends. Move the pelvis slightly over the support foot and swing the far arm forward. Let only the free end of a ponytail or scarf lag the turn. Freeze the gait at a wait.
+Compare people at the same on-screen height. At Studio's 55–60 pixels, hide the colors first. A short jacket, wide coat and narrow skirt should still read as different silhouettes. Vary shoulder width, torso height, waist, arm reach and swing together. Studio uses six sets of proportions with a common foot anchor. Then add a recognizable hair shape, collar, hem and shoes. Separate the far sleeve from the near one by value. Preserve gaps between arms and waist, chin and collar, and the two shoes.
+
+### Faces and expressions
+
+![Five portraits in matching poses. The upper row shows uneven eyes, a heavy jaw shadow and tilted glasses. The lower row shows the corrections.](face-comparison.png)
+
+The upper row shows why a large head can still be hard to read. On the waving figure a dark band crosses the lower cheek. On the next figure the bridge of the glasses drops between uneven lenses. Compare the lower row at native size as well as magnified.
+
+1. Draw separate front, three-quarter, profile and rear head shapes. Cut the visible skin into the hair silhouette. Taper the cheeks into a continuous chin and tuck the ear under the hair. Use a warm skin shadow at the edge. Keep dark hair outlines out of the jaw. Check that a bob ends above the collar and a ponytail starts at the back of the skull.
+2. Keep both eyes on one row. One pixel of vertical offset shifts a three-pixel eye by a third of its height. Turn by moving the pair horizontally. In `People.portrait`, the eye anchors relative to the head center are `[-3, 3]` facing forward and `[-1, 5]` turning right. Reverse the offsets for a left turn. Show one eye in profile and only the nape in rear views.
+3. Try a 2 × 3 dark eye with a single light pixel, or a slimmer pupil for a different expression. Center each lens around its eye, join the bridge on one row and leave space between pupils and rims. Blink inside the lenses. Draw the mouth once, including the open smile during a greeting. Blink and turn the head without moving the jaw, collar or glasses independently.
+4. Inspect [the full cast and four turns](people.png). Follow the same face through eight headings, a blink and a greeting. Check light and dark skin, glasses, hats and headsets against both bright glass and night windows. A tilted pair of eyes usually needs a shared baseline. A face that looks pinched even with the eyes hidden needs a new cheek outline.
+
+### Walking and contact
+
+- Advance the gait by distance. During support, move the sole backward in the sprite at the rate the body advances in the world. On recovery, roll off the toe, lift the heel, bend the knee and reach forward. Check the planted shoe against a paving joint at half speed. Shift weight over the supporting foot and let the opposite shoulder lead the wrist. Let loose hair and coat hems follow. At a stop, freeze the stride and use simulation time for breathing and blinks.
+- Share the arm calculation between the drawing and carried objects. Studio paints each arm from `People.posture.at(id, heading, step, stop).arm(side)`. Use `handAt` in the scene to convert the same wrist to screen coordinates, including the idle lift. Watch a shopping bag or leash through a turn and a wait. Keep the same anatomical hand as it passes behind the torso.
 - Stage a greeting as hand lift, wrist rotation, brief hold and return. Anchor the fingers to the moving wrist. Remove the fixed hand from the underlying pose. In the Shibuya portrait, an old V sign hung in midair as the hand lowered. An eight-neighbor flood fill of the opaque silhouette caught the detached pixels. Use this check for connected poses and exempt intentional gaps such as thrown objects.
 - For a photo, keep the lens aimed at the subject while both hands meet the camera. Give neighboring people different phases. Place a bag in the same hand when the body turns and let the torso hide it on the far side.
 - To sit, turn toward the seat, back up, flex knees and hips, then settle on the cushion. In Studio the foot anchor is at row 58 and the seated hip is near row 45. A 13-pixel seat lift aligns them. Rotate seat, feet and torso together on a vehicle. Draw a glance by moving the head relative to the torso. Check the near armrest, far shoulder and heel from both sides. Reverse the transfer before walking out.
 
 ## Bicycles and similar vehicles
 
-Work from the wheelbase and the rider's contact points. Anchor both tires, saddle and grips. Place opposite pedals half a revolution apart and solve hip–knee–ankle reach for each pedal. Bend the near and far knee forward. Account for spoke rotation, chain side, shadows and depth when reversing direction. Test narrow clearances with a basket or delivery box attached.
+Use the same portrait drawing for walkers and cyclists. Check that helmet straps clear the eyes and the head can glance toward a signal while the hands stay on the grips. Work from the wheelbase and the rider's contact points. Anchor both tires, saddle and grips. Place opposite pedals half a revolution apart and solve hip–knee–ankle reach for each pedal. Bend the near and far knee forward. Account for spoke rotation, chain side, shadows and depth when reversing direction. Test narrow clearances with a basket or delivery box attached.
 
 Studio keeps the rider's outfit and equipment across block boundaries. The first 16 frames span a crank revolution. Braking shifts weight off the saddle in frames 16–19. Frames 20–22 plant a shoe and glance at the signal. Frames 23–26 lift the foot and push away. Use route progress to drive cadence, speed and braking for transitions, and elapsed time for the glance. Keep pedals still at red. Match cadence and traffic rules to local vehicles.
 

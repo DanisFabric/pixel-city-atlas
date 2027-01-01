@@ -54,7 +54,25 @@ Use `Buildings.building(a,b,w,d,n,wallColor,trim,name,style,sideName)` or `offic
 
 ### People and timing
 
-Customize clothing with `Street.data.wardrobe={5:{role:'camera',coat:0x265594}}`. In `actors.person(a,b,z,id,row,frame,flip,idle)`, IDs range from 0 to 39. Rows 0–7 cover eight directions with 12 frames each. Rows 8 and 9 are idle and blink, 10 seated and 11 actions. Action frame 1 takes a photo, 3 checks a phone and 10 → 11 raises a drink.
+Studio creates 40 characters in `people.js`. The default and `--waterfront` projects share the same renderer. To reproduce the first two [portrait examples](life.md#faces-and-expressions), add these overrides inside `paintCity` after setting up the wardrobe. This keeps other IDs intact. For an existing city, preserve its own wardrobe and action rows when porting the renderer.
+
+```js
+Object.assign(Street.data.wardrobe ??= {}, {
+  5: {hair:'bob', dye:2, role:'skirt', coat:0xffb72b, leg:0xb44361,
+      trim:0xff8475, portrait:true},
+  7: {hair:'crop', role:'glasses', coat:0xc6aa81, coatLength:8,
+      leg:0x273149, trim:0x724834, shoe:0x603e35}
+})
+```
+
+Rebuild after editing the wardrobe so the pose cache starts clean. In the starter's `animateCity`, replace the wave flag and the call for ID 5 with the two lines below. View Fountain Square to compare the raised hand and the front view with glasses. Change row 8 to 9 for a blink. In a custom scene use your own clear standing positions.
+
+```js
+person(a+143,b-96,4,5,14,2,false,false)
+person(a+183,b-96,4,7,8,0,false,false)
+```
+
+In `actors.person(a,b,z,id,row,frame,flip,idle)`, IDs range from 0 to 39. Rows 0–7 cover eight directions with 12 frames each. Rows 8 and 9 are idle and blink, 10 seated and 11 actions. Action frame 1 takes a photo, 3 checks a phone and 10 → 11 raises a drink.
 
 The native renderer caches single cells. Keep each row and frame distinct in `poseSprite` if extending the sheet. Use `idle=false` when selecting exact poses. For an eight-way heading `d` from 0 through 7, the following cells let a rider sit and look around without rotating the chair.
 

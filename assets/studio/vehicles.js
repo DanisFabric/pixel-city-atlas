@@ -175,15 +175,16 @@ return {car,models}
 const Riders=(()=>{
 // Four commuters, each seen approaching and receding. Keep color, lamp mask
 // and depth on identical grids so the wheels roll behind foreground objects.
-const {dark,lit,neon,tau}=Pixel
+const {portrait}=People
+const {dark,lit,neon,tau,mix}=Pixel
 const {sin,cos,round,floor,ceil,abs,max,min,sqrt,hypot}=Math
-const ink=0x202039,rubber=0x29283b,slate=0x3b475d,steel=0x78879b,silver=0xbeced3,white=0xfff4db
+const ink=0x130e15,rubber=0x29283b,slate=0x3b475d,steel=0x78879b,silver=0xbeced3,white=0xfff4db
 const kits=[
  // frame, jacket, helmet, skin, hair, pants, kit bag
- [0xf04d27,0xffaa25,0xf64435,0xffc491,0x673936,0x38598d,0x276f92],
- [0x42d1bb,0x167f83,0xffcd46,0xb36241,0x34212f,0x4c425a,0xe57e42],
- [0x3076e4,0x415ab1,0xffeacc,0xeba570,0x33253f,0x213654,0xff5d43],
- [0xeec079,0xde527c,0x3dbdb1,0xf7cdab,0x8d4834,0x3b5484,0xbc7540]
+ [0xf04d27,0xffaa25,0xf64435,0xffc491,0x381d1a,0x173456,0x105783],
+ [0x42d1bb,0x007564,0xffcd46,0xb36241,0x1e1516,0x241b24,0xe57e42],
+ [0x3076e4,0x1259a2,0xffeacc,0xeba570,0x211b24,0x151931,0xff5d43],
+ [0xeec079,0xb92441,0x3dbdb1,0xf7cdab,0x72361a,0x21355e,0xbc7540]
 ]
 const W=64,H=88,X=32,Y=72
 function draw(kind,rev,index){
@@ -254,7 +255,7 @@ function draw(kind,rev,index){
  const hip=[-4+rest*3,28-rest*2]
  const sway=riding?sin(angle)*.72:rest
  const rise=riding?cos(2*angle)*.57:launch?(1-rest)*1.4:0
- const shoulder=[(kind===2?5:kind===3?1:3)-rest*2,42+rise+rest*2,sway]
+ const shoulder=[(kind===2?6:kind===3?1:3)-rest*2,42+rise+rest*2+(kind===3?1:kind===2?-1:0),sway]
  const bars=[13,kind===3?33:31]
  function leg(side){
    const near=side>0,lower=near?rest:0
@@ -292,31 +293,31 @@ function draw(kind,rev,index){
    const [x,y]=pos([shoulder[0]+2,shoulder[1]+10,shoulder[2]])
    const R=(a,b,w,h,c)=>rect(x+a,y+b,w,h,c)
    const O=(a,b,w,h,c)=>oval(x+a,y+b,w,h,c)
-   if(kind===3){
-     const end=[x-dir*11,y+10+round(sway)]
-     line(x-dir*5,y+1,...end,3,ink);line(x-dir*5,y+1,...end,2,hair)
-     line(x-dir*6,y+1,end[0],end[1]-2,0,lit(hair))
-     R(-dir*7-2,2,4,2,helm)
+   // Use the walking portrait at the same scale. The cyclist looks
+   // towards the crossing just before setting off, under the fixed helmet.
+   const layer=new Uint32Array(32*32)
+   const face=(u,v,w,h,c)=>{
+     for(let j=v;j<v+h;j++)layer.fill(c,j*32+u,j*32+u+w)
    }
-   O(0,0,8,8,ink);O(0,0,7,7,dark(hair,.28))
-   O(-2,-1,5,6,hair)
-   if(!rev||glance){
-     const shift=rev?-8:glance?-3:-1
-     O(3+shift,2,6,6,ink);O(3+shift,2,5,5,dark(skin,.23))
-     O(4+shift,1,5,4,skin);R(2+shift,5,5,2,skin)
-     R(7+shift,2,2,2,skin)
-     R(5+shift,5,2,1,dark(skin,.54))
-     const strap=rev?-2:shift
-     line(x+strap,y,x+strap+(rev?-2:3),y+6,0,ink)
-     O(strap-dir,2,1,2,skin);R(strap-dir,2,1,1,dark(skin,.4))
-   }else{
-     R(-6,0,3,5,hair);R(-4,3,3,3,hair)
-     R(-3,5,6,2,dark(hair))
-     O(-7,2,1,2,skin);R(-7,2,1,1,dark(skin,.4))
+   const heading=rev?(glance?6:5):(glance?0:1)
+   portrait({R:face,x:16,y:16,heading,kind:['fringe','crop','part','tail'][kind],
+     id:kind,skin,hair,blink,accent:helm,sway:round(sway),tint:mix,beard:kind===1})
+   for(let v=1;v<31;v++)for(let u=1;u<31;u++){
+     const i=v*32+u
+     if(layer[i])R(u-16,v-16,1,1,layer[i])
+     else if(layer[i-1]||layer[i+1]||layer[i-32]||layer[i+32])R(u-16,v-16,1,1,ink)
    }
+   if(!rev){
+     line(x-5,y,x-5,y+4,0,rubber)
+     line(x-5,y+4,x-1,y+8,0,rubber)
+     R(-5,4,2,1,steel)
+     if(glance)line(x+6,y,x+6,y+4,0,rubber)
+   }else if(glance)line(x+2,y,x+1,y+6,0,rubber)
    // Vented shell, sunlit crown, visor and a small rear reflector.
    O(0,-6,9,6,ink);O(0,-6,8,5,dark(helm,.28));O(-1,-7,7,4,helm)
    R(-5,-10,7,2,lit(helm,.47));R(-5,-10,3,1,white)
+   R(-6,-9,2,2,white);R(-7,-7,1,1,lit(helm,.75))
+   R(5,-8,2,1,lit(helm,.32));R(6,-7,2,2,dark(helm,.22))
    if(kind===0||kind===2){
      for(let i of [-4,1]){R(i,-7,3,1,ink);R(i+1,-8,2,1,dark(helm,.48))}
      R(-8,-3,17,1,kind===2?0x2760aa:white)
@@ -324,15 +325,16 @@ function draw(kind,rev,index){
      R(-8,-5,16,2,lit(helm,.6));R(-8,-3,16,1,helm)
      R(-5,-8,2,1,dark(helm,.47));R(-2,-8,2,1,dark(helm,.47))
    }
-   R(-7,-2,15,1,rubber)
+   R(-7,-2,15,1,rubber);R(-3,-1,4,1,hair);R(3,-1,2,1,hair)
    if(rev){R(2,-4,5,2,white);R(3,-4,3,1,0xe14d3e)}
    else {R(7,-3,4,2,ink);R(7,-3,3,1,helm)}
-   if(!rev||glance){
-     const x0=rev?-7:glance?0:2
-     R(x0,1,2,blink?1:3,ink)
-     if(!rev)R(x0+5,1,1,blink?1:3,ink)
-     if(kind===2){
-       R(x0-1,0,8,3,ink);R(x0,0,3,2,0x478bad);R(x0+1,0,2,1,0xa7f4fe)
+   if(kind===2&&(!rev||glance)){
+     const a=rev?-7:glance?-6:-3
+     const end=rev?3:glance?6:5
+     for(let i=a;i<=end;i++){
+       const j=round((end-i)*(glance?0:.17))
+       R(i,j,1,4,ink)
+       if(i>a&&i<end)R(i,j+1,1,2,i%4===0?0x86ddef:0x275e81)
      }
    }
  }
@@ -375,10 +377,22 @@ function draw(kind,rev,index){
  arm(-1)
  tube(hip,shoulder,7,coat)
  const [cx,cy]=pos(shoulder),[hx,hy]=pos(hip)
+ // A turned collar sits over the neck seam, with a contrasting
+ // shoulder panel, hip pocket and reflective band on the commuter kit.
  line(cx+dir*3,cy-1,hx+dir*3,hy-2,0,lit(coat,.48))
+ if(kind===1||kind===3){
+   if(rev){
+     line(cx-3,cy+1,cx+4,cy+3,1,kind===1?white:0xf2ba59)
+     line(cx-3,cy+3,cx+4,cy+5,0,dark(coat,.37))
+   }else line(cx+dir*2,cy+1,hx+dir*2,hy-4,1,kind===1?0xffdc72:0xffead9)
+   line(cx+dir*2,cy+1,hx+dir*2,hy-4,0,dark(coat,.32))
+   rect(hx-3,hy-6,5,1,lit(coat,.39))
+ }
  line(hx-5,hy-3,hx+4,hy-2,1,dark(coat,.34))
  leg(1)
  stroke(shoulder,[shoulder[0]+1,shoulder[1]+6,shoulder[2]],3,dark(skin,.24))
+ line(cx-3,cy-3,cx+4,cy-1,1,dark(coat,.34))
+ line(cx-3,cy-3,cx+4,cy-1,0,kind===1||kind===2?white:lit(coat,.44))
  if(kind===0||kind===2){
    const px=cx-dir*8,py=cy+3-dir*3
    if(kind===2){

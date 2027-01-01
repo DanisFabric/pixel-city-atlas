@@ -198,7 +198,16 @@ function blit(s,x,y,z,flip=false,sx=0,sy=0,w=s.w,h=s.h,ax=s.x,ay=s.y,warm=0){
   if(s.map){
    for(;p<e;p++,q+=step)if(arr[q]){
      const h1=z+(s.map[q]&255)+1
-     if(depth[p]<=h1){pixels[p]=arr[q];depth[p]=h1}
+     if(depth[p]<=h1){
+       depth[p]=h1
+       if(!warm||j>=52)pixels[p]=arr[q]
+       else{
+         // A bicycle has its own depth map. Light the cyclist above the
+         // saddle without brightening the tires or changing the headlamp.
+         const k=warm*min(1,(52-j)/14),m=arr[q],c=s.data[q]
+         pixels[p]=rgba((m&255)+(c&255)*k,(m>>8&255)+(c>>8&255)*k*.65,(m>>16&255)+(c>>16&255)*k*.29)
+       }
+     }
    }
   }else if(warm){
    const k=warm*(1.08-.32*j/h)
@@ -217,11 +226,11 @@ function actor(a,b,z,draw,span=70,groundOffset=0){
  let x=round(a-b)-L,y=round((a+b)*.5-z)-T
  if(visible(x,y,span,span+65))queue.push([y+z+groundOffset,x,y,z,draw])
 }
-const citizenCount=40
+const citizenCount=People.count
 let groundLights=[]
 function localLight(x,y,z){
  if(mood!==2)return 0
- let v=CITY.fillLight??.088
+ let v=CITY.fillLight??.185
  for(let l of groundLights){
    let u=x+L-l[0],w=1.68*(y+T-l[1])
    if(abs(u)>l[2]||abs(w)>l[2]||abs(z-l[4])>32)continue
@@ -315,16 +324,15 @@ function terrier(owner,dog,id,t){
   }
   // Follow the swinging wrist. Sag becomes more pronounced when the dog
   // doubles back and the leash goes slack.
-  const turn=owner.row,dx=[0,1,1,1,0,-1,-1,-1][turn],back=turn>=3&&turn<=5
-  const hand=back?1:-1,swing=owner.stop?0:cos(owner.step*TAU/12)
-  const u=round(owner.x-owner.y)-L-x+hand*7+dx*(1-5*swing*hand)
-  const v=round((owner.x+owner.y)*.5)-T-y-owner.z-22
+  const {fx,fy}=handAt(round(owner.x-owner.y)-L,round((owner.x+owner.y)*.5-owner.z)-T,
+    id,owner.row,owner.step,owner.stop,1)
+  const u=fx-x,v=fy+1-y
   const slack=clamp(10-hypot(u,v+13)*.17,2,8),n=max(1,round(hypot(u-4*dir,v+13)))
   for(let i=0;i<=n;i++){
     const k=i/n,sag=4*slack*k*(1-k)
     const a=round(x+4*dir*(1-k)+u*k),b=round(y-13+(v+13)*k+sag)
     if(a<0||a>=W||b<0||b>=H)continue
-    const j=b*W+a,z=round(h+13+9*k-sag)
+    const j=b*W+a,z=round(h+13+(-v-13)*k-sag)
     if(depth[j]<=z){pixels[j]=brown;depth[j]=z}
   }
   for(let k=0;k<4;k++){
@@ -695,7 +703,7 @@ function bikes(t){
       blob(x,y+1,z,12,4,.19)
       if(f>=19&&f<=23)blob(x-8*slope,y+4,z,5,2,.36)
       if(mood===2)roadLights(x,y,side,rev,false,braking,true)
-      blit(s,x,y,z,!!side)
+      blit(s,x,y,z,!!side,0,0,s.w,s.h,s.x,s.y,localLight(x,y,z))
     })
    }
  }
@@ -898,19 +906,20 @@ function visitAt(d,t){
  return {open:u*u*(3-2*u),actors:[p],period,phase:age}
 }
 
+// Resolve props on the painted wrist, including the one-pixel idle breath.
+function handAt(x,y,id,row,step,stop,hand=1){
+ const pose=People.posture.at(mod(id,citizenCount),row,step,stop)
+ const {dx,back,profile}=pose,s=(back?1:-1)*hand
+ const {fx,fy}=pose.arm(s)
+ const l=round(x)-32,t=round(y)-58-(stop&&mod(time+id*.33,3.7)<1.6?1:0)
+ return {X:l+pose.X,Y:t+pose.Y,fx:l+fx,fy:t+fy,s,dx,back,profile}
+}
 function drawErrandProp(p,x,y,z,warm){
  if(!p.prop)return
- const {row,id,step,stop}=p,dx=[0,1,1,1,0,-1,-1,-1][row]
- const back=row>=3&&row<=5,profile=row===2||row===6
+ const {X,Y,fx,fy,s,dx,back,profile}=handAt(x,y,p.id,p.row,p.step,p.stop,p.hand)
  if(p.prop==='badge'&&(back||profile))return
- // Match the arm rig and the breathing frame in person().
- const phase=step*TAU/12,walk=stop?0:cos(phase)
- const bob=stop?(mod(time+id*.33,3.7)<1.6?1:0):round(round(sin(phase)**2*1.8)*.55)
- const X=round(x)+(stop?0:round(sin(phase)*.57))
- const Y=round(y)-58+(id%5===0?1:id%5===2?-1:0)-bob
- // Keep the purchase in the same hand through the turn, behind the body
- // when that hand is on the far side of the sprite.
- const s=(back?1:-1)*p.hand,far=p.prop!=='badge'&&dx&&s!==(back?dx:-dx)
+ // The far hand passes behind the torso.
+ const far=p.prop!=='badge'&&dx&&s!==(back?dx:-dx)
  function rect(x0,y0,w,h,ink){
    const rgb=color(ink),base=shade(rgb,mood,0)
    const c=warm?rgba((base&255)+(rgb&255)*warm,(base>>8&255)+(rgb>>8&255)*warm*.68,(base>>16&255)+(rgb>>16&255)*warm*.38):base
@@ -933,9 +942,6 @@ function drawErrandProp(p,x,y,z,warm){
    rect(u-2,v+6,4,2,0x19a7ba);rect(u-1,v+9,2,1,0x8e6b66)
    return
  }
- const wide=6+[-1,0,1,0,0,0,1,-1][id%8]
- const fx=round(X+s*(profile?4:dx?wide+1:wide+2)+dx*(1-(profile?1:.86)*walk*s*7))
- const fy=Y+36-s*dx-round(walk*s*(profile?0:back?-.62:.62)+abs(walk)*1.2)
  if(p.prop==='can'){
    rect(fx-2,fy-5,6,10,ink);rect(fx-1,fy-4,4,8,0x079fc2)
    rect(fx-1,fy-4,4,1,0xfffdea);rect(fx-1,fy-1,4,2,0xf8eece)

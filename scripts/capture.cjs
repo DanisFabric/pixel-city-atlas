@@ -184,6 +184,15 @@ async function main(){
      }
      return audit
    })
+   if(simulation&&data.population!==false){
+     const people=await page.evaluate(require('./people.cjs'))
+     if(people){
+       const {image,...stats}=people
+       fs.writeFileSync(path.join(target,'people.png'),Buffer.from(image,'base64'))
+       simulation.people=stats
+       errors.push(...stats.problems)
+     }
+   }
    if(simulation?.pinched)errors.push('A visitor passed a closed door')
    if(simulation?.harbor){
      const s=simulation.harbor
