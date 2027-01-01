@@ -1,6 +1,8 @@
 # Pixel City Atlas
 
-**Turn a real neighborhood into an isometric pixel city with Codex.** Follow a commuter, visit a shop or catch the ferry at dusk. You get editable source files and an `index.html` you can explore offline.
+**Turn a real neighborhood into an isometric pixel city.** Follow a commuter, visit a shop or catch the ferry at dusk. You get editable source files and an `index.html` you can explore offline.
+
+Pixel City Atlas follows the [Agent Skills specification](https://agentskills.io/specification). Use it with an agent that can read files and run Python 3, or build the bundled demo from a terminal.
 
 [Live demo](https://pixel-siliconvalley.vercel.app/) · [Install](#install) · [Prompts](#create-your-first-city) · [Offline demo](#run-the-offline-demo)
 
@@ -10,9 +12,39 @@
 
 ## Install
 
-Choose one method. The browser engine and pixel art are included.
+Use the [Skills CLI](https://github.com/vercel-labs/skills) and select your agent. Omit `-g` for a project installation.
 
-### Paste into Codex
+```sh
+npx skills add DanisFabric/pixel-city-atlas -g
+```
+
+To target a specific agent, append `-a` and its ID. For example, `-a claude-code` selects Claude Code. The same package serves all five targets below.
+
+| Agent | CLI ID |
+| --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `claude-code` |
+| [Codex](https://developers.openai.com/codex/skills/) | `codex` |
+| [Cursor](https://cursor.com/docs/context/skills) | `cursor` |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `gemini-cli` |
+| [OpenCode](https://opencode.ai/docs/skills/) | `opencode` |
+
+Start a session in an empty project and ask for **Pixel City Atlas** by name. Claude Code also accepts `/pixel-city-atlas` and Codex accepts `$pixel-city-atlas`. The examples below use plain language.
+
+<details>
+<summary>Other agents and manual installation</summary>
+
+Clone the repository or [download the ZIP](https://github.com/DanisFabric/pixel-city-atlas/archive/refs/heads/main.zip) and rename the extracted folder to `pixel-city-atlas`. Point your agent to the local `SKILL.md` and ask it to follow the instructions. If your agent has its own skills directory, place the folder there under the name `pixel-city-atlas`.
+
+```sh
+git clone https://github.com/DanisFabric/pixel-city-atlas.git
+```
+
+Keep `scripts/`, `assets/` and `references/` beside `SKILL.md`. The `agents/openai.yaml` file supplies optional Codex metadata. You can also follow the [offline demo](#run-the-offline-demo) without an agent.
+
+</details>
+
+<details>
+<summary>Codex skill installer</summary>
 
 ```text
 $skill-installer Install from GitHub
@@ -20,38 +52,21 @@ $skill-installer Install from GitHub
 --path . --name pixel-city-atlas
 ```
 
-### Or run in a terminal
-
-Install for all Codex projects with `npx` (tested on Node.js 24). Omit `-y` to review the options.
-
-```sh
-npx skills add DanisFabric/pixel-city-atlas -a codex -g -y
-```
-
-<details>
-<summary>Manual installation with Git on macOS or Linux</summary>
-
-```sh
-SKILL="${CODEX_HOME:-$HOME/.codex}/skills/pixel-city-atlas"
-git clone https://github.com/DanisFabric/pixel-city-atlas.git "$SKILL"
-```
-
 </details>
 
-Open an empty project in Codex. Start a new chat and type `$pixel-city-atlas`. If it doesn’t appear, restart Codex.
-
-Building a city requires **Python 3**. New projects try to install any missing [NB3 art tools](#nb3-pixel-craft) by default. The [offline demo](#run-the-offline-demo) skips this step.
+The [offline demo](#run-the-offline-demo) uses only Python 3 and the bundled art. For custom artwork, new projects check for [NB3 art tools](#nb3-pixel-craft) and install missing ones by default. That step normally uses Git. Some art tools need extra Python packages.
 
 ## Create your first city
 
-The [original atlas](https://pixel-siliconvalley.vercel.app/) covers Silicon Valley, Manhattan and Shibuya. Start your own project with one of these walks or rides. The [skill](SKILL.md) guides Codex through checking maps, comparing photos and testing the route in a browser.
+The [original atlas](https://pixel-siliconvalley.vercel.app/) covers Silicon Valley, Manhattan and Shibuya. Start your own project with one of these walks or rides. The [skill](SKILL.md) guides your agent through checking maps, comparing photos and testing the route in a browser.
 
 **Shibuya · Cross with the crowd**
 
 ```text
-Use $pixel-city-atlas to recreate the
-walk from Shibuya Station’s Hachikō
-exit to Shibuya Scramble Crossing.
+Use the pixel-city-atlas skill to
+recreate the walk from Shibuya
+Station’s Hachikō exit to Shibuya
+Scramble Crossing.
 Check the station map and recent photos.
 Let me follow two friends who meet at
 the statue, wait for the signal and
@@ -61,22 +76,23 @@ cross under the neon signs.
 **New York Harbor · Follow a passenger**
 
 ```text
-Use $pixel-city-atlas to build a ferry
-ride from The Battery in Manhattan to
-Liberty Island. Verify the route and
-pier layouts. Follow a passenger from
-the queue to an upper-deck seat. Show
-the wake bending as the ferry turns
-and the torch glowing at dusk.
+Use the pixel-city-atlas skill to
+build a ferry ride from The Battery
+in Manhattan to Liberty Island.
+Verify the route and pier layouts.
+Follow a passenger from the queue to
+an upper-deck seat. Show the wake
+bending as the ferry turns and the
+torch glowing at dusk.
 ```
 
 **Palo Alto · Stop for coffee**
 
 ```text
-Use $pixel-city-atlas to recreate a
-block of University Avenue near the
-Stanford Theatre in Palo Alto. Match
-the marquee and shops to street photos.
+Use the pixel-city-atlas skill to
+recreate a block of University Avenue
+near the Stanford Theatre in Palo Alto.
+Match the marquee and shops to photos.
 Follow a cyclist who locks their bike,
 steps into a café and comes back with
 a cup. Let the door swing shut.
@@ -84,27 +100,35 @@ a cup. Let the door swing shut.
 
 ## Run the offline demo
 
-Explore **Tidewick**, a fictional port, using only Python 3 and the bundled art. Paste this into Codex after installation.
+Explore **Tidewick**, a fictional port. After installation, send this to your agent.
 
 ```text
-Use $pixel-city-atlas to build the
-Tidewick demo in ./my-pier with
---waterfront --offline. Skip NB3 setup,
-run the review and open the local page.
+Use the pixel-city-atlas skill to
+build the Tidewick demo in ./my-pier
+with --waterfront --offline.
+Skip NB3 setup, run the review and
+open the local page.
 ```
 
 <details>
-<summary>Run the demo yourself on macOS or Linux</summary>
+<summary>Run the demo yourself from a terminal</summary>
 
-Start in a folder where `my-pier` doesn’t exist yet. This checks both default install locations.
+Run these commands beside a clone named `pixel-city-atlas`. For an installed copy, set `SKILL` to the directory containing `SKILL.md` instead. A shared user installation typically lives at `$HOME/.agents/skills/pixel-city-atlas`. Choose a new or empty `my-pier` directory.
+
+**macOS and Linux**
 
 ```sh
-SKILL="${CODEX_HOME:-$HOME/.codex}/skills/pixel-city-atlas"
-if [ ! -f "$SKILL/SKILL.md" ]; then
-  SKILL="$HOME/.agents/skills/pixel-city-atlas"
-fi
+SKILL="$PWD/pixel-city-atlas"
 python3 "$SKILL/scripts/atlas.py" new ./my-pier --waterfront --offline
 python3 "$SKILL/scripts/atlas.py" review ./my-pier
+```
+
+**Windows PowerShell**
+
+```powershell
+$SKILL = (Resolve-Path ./pixel-city-atlas).Path
+py -3 "$SKILL/scripts/atlas.py" new ./my-pier --waterfront --offline
+py -3 "$SKILL/scripts/atlas.py" review ./my-pier
 ```
 
 Open `my-pier/index.html` directly in a browser. No server is needed.
@@ -124,7 +148,7 @@ Watch a cyclist brake, put a foot down and push off again. Tap the water to make
 
 *Explore the [40 characters](references/people.png) or try the [wardrobe and animation examples](references/studio.md#people-and-timing).*
 
-Edit `my-pier/plan.json` to move places and routes. Use `my-pier/scene.js` to draw buildings and animate street life. Ask Codex to rebuild and review, or run these commands in the terminal you used for the demo.
+Edit `my-pier/plan.json` to move places and routes. Use `my-pier/scene.js` to draw buildings and animate street life. Ask your agent to rebuild and review, or use the same terminal as above. In PowerShell, replace `python3` with `py -3`.
 
 ```sh
 python3 "$SKILL/scripts/atlas.py" build ./my-pier
@@ -142,6 +166,6 @@ python3 "$SKILL/scripts/atlas.py" review ./my-pier
 
 Thanks to [cayden970207 and the NB3 Pixel Craft contributors](https://github.com/cayden970207/nb3-pixel-craft) for the character, paper doll, prop and scene tools.
 
-By default, `atlas.py new` checks for all four skills and attempts to install any missing ones from a [pinned revision](https://github.com/cayden970207/nb3-pixel-craft/tree/532beffb69c577d1834813aa3d137dec07f5605c). Use `--offline` to skip installation and keep the built-in art. Custom artwork may require extra tools such as Pillow.
+By default, `atlas.py new` checks for all four skills and attempts to install any missing ones from a [pinned revision](https://github.com/cayden970207/nb3-pixel-craft/tree/532beffb69c577d1834813aa3d137dec07f5605c). Use `--offline` to skip installation and keep the built-in art. See [NB3 setup](references/nb3.md) to reuse an existing checkout or choose where to install it. Custom artwork may require extra tools such as Pillow.
 
 [Custom artwork and imports](references/nb3.md) · [Bundled license notices](assets/studio/NB3-LICENSES.txt)

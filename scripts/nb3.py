@@ -27,7 +27,32 @@ TOOLS.update({"build_action_mannequins": ("character", "tools/build_action_manne
               "pet_sheet": ("prop", "scripts/pet_sheet.py"),
               "pet_walk": ("prop", "scripts/pet_walk.py"),
               "check_pet_sheet": ("prop", "scripts/check_pet_sheet.py")})
-HOME = Path(os.environ.get("CODEX_HOME") or Path.home()/".codex").expanduser()/"skills"
+
+def config_root(variable, fallback):
+    return Path(os.environ.get(variable) or fallback).expanduser()
+
+USER = Path.home()
+SHARED = USER/".agents"/"skills"
+CODEX = config_root("CODEX_HOME", USER/".codex")/"skills"
+USER_ROOTS = (
+    SHARED,
+    config_root("CLAUDE_CONFIG_DIR", USER/".claude")/"skills",
+    USER/".gemini"/"skills",
+    USER/".cursor"/"skills",
+    config_root("XDG_CONFIG_HOME", USER/".config")/"opencode"/"skills",
+    USER/".copilot"/"skills",
+    CODEX,
+)
+SIBLINGS = Path(__file__).resolve().parents[2]
+
+def install_root():
+    """Keep downloads out of source checkouts and project-local skill folders."""
+    if os.environ.get("PIXEL_CITY_SKILLS_DIR"):
+        return Path(os.environ["PIXEL_CITY_SKILLS_DIR"]).expanduser()
+    for root in USER_ROOTS:
+        if root.resolve() == SIBLINGS:
+            return root
+    return SHARED
 
 def name(role):
     return "nb3-pixel-"+role+"-craft"
@@ -39,21 +64,28 @@ def valid(path, role):
     return len(head)==3 and any(line.strip().startswith("name:") and
         line.split(":",1)[1].strip().strip("'\"")==name(role) for line in head[1].splitlines())
 
+def role_path(bundle, role):
+    return bundle if role=="character" else bundle/"skills"/name(role)
+
 def find(target, isolated=False):
     # Explicit destination isolates tests and separate installations from the host.
     roots=[target]
-    bundles=[]
     if not isolated:
-        if os.environ.get("NB3"):
-            bundles.append(Path(os.environ["NB3"]).expanduser())
-        roots.extend([Path(__file__).resolve().parents[2],Path.home()/".agents"/"skills"])
-    for root in roots:
-        bundles.extend([root/name("character"), root/"nb3-pixel-craft", root/("nb3-pixel-craft-"+REV[:10])])
+        if SIBLINGS.name == "skills":
+            roots.append(SIBLINGS)
+        roots.extend(USER_ROOTS)
+    roots=list(dict.fromkeys(p.resolve() for p in roots))
     result={}
     for role in ROLES:
-        paths=[base if role=="character" else base/"skills"/name(role) for base in bundles]
-        paths.extend(root/name(role) for root in roots)
-        for path in paths:
+        paths=[]
+        if not isolated and os.environ.get("NB3"):
+            paths.append(role_path(Path(os.environ["NB3"]).expanduser(),role))
+        # A separately installed role in the active tree beats a fallback bundle.
+        for root in roots:
+            paths.append(root/name(role))
+            for bundle in (name("character"), "nb3-pixel-craft", "nb3-pixel-craft-"+REV[:10]):
+                paths.append(role_path(root/bundle,role))
+        for path in dict.fromkeys(paths):
             if valid(path, role):
                 result[role]=path.resolve()
                 break
@@ -66,19 +98,16 @@ def download(target):
     dest=next((p for p in choices if not os.path.lexists(p)),None)
     if not dest:
         raise ValueError("Existing incomplete NB3 directories left intact. Point NB3 at a complete checkout.")
-    installers=[root/".system/skill-installer/scripts/install-skill-from-github.py"
-                for root in (HOME,Path.home()/".codex/skills")]
-    helper=next((p for p in installers if p.is_file()),None)
+    helper=CODEX/".system/skill-installer/scripts/install-skill-from-github.py"
     with tempfile.TemporaryDirectory(prefix=".atlas-nb3-",dir=target) as tmp:
         stage=Path(tmp)/name("character")
-        if helper:
+        if target==CODEX.resolve() and helper.is_file():
             subprocess.run([sys.executable,"-B",str(helper),"--repo",REPO,"--ref",REV,
                 "--path",".","--name",stage.name,"--dest",tmp,"--method","download"],
                 check=True,stdout=subprocess.DEVNULL,timeout=180)
         else:
-            # Hosts without Codex's installer use the same immutable revision.
             if not shutil.which("git"):
-                raise ValueError("Need Codex skill-installer or git, or set NB3 to a local checkout.")
+                raise ValueError("Install Git, set NB3 to a local checkout, or use atlas.py new with --offline.")
             def git(*args):
                 return subprocess.run(["git",*args],cwd=tmp,check=True,timeout=180,
                     stdout=subprocess.PIPE,text=True,env={**os.environ,"GIT_TERMINAL_PROMPT":"0"}).stdout.strip()
@@ -89,7 +118,7 @@ def download(target):
             git("-C",str(stage),"checkout","--detach",REV)
             shutil.rmtree(stage/".git")
         for role in ROLES:
-            src=stage if role=="character" else stage/"skills"/name(role)
+            src=role_path(stage,role)
             if not valid(src,role):
                 raise ValueError("Incomplete NB3 download: "+role)
         if any(p.is_symlink() for p in stage.rglob("*")):
@@ -102,7 +131,7 @@ def download(target):
         alias=target/name(role)
         if os.path.lexists(alias):
             continue
-        source=dest if role=="character" else dest/"skills"/name(role)
+        source=role_path(dest,role)
         try:
             alias.symlink_to(source.relative_to(target),target_is_directory=True)
         except OSError:
@@ -127,7 +156,7 @@ def main():
     if args.command=="run": wanted=[TOOLS[args.tool][0]]
     if set(wanted)-set(ROLES):
         ap.error("Choose among "+", ".join(ROLES))
-    target=(args.skills_dir or HOME).expanduser().resolve()
+    target=(args.skills_dir or install_root()).expanduser().resolve()
     def scan():
         return find(target,args.skills_dir is not None)
     found=scan()
@@ -137,7 +166,7 @@ def main():
         found=scan()
     missing=[k for k in wanted if k not in found]
     if args.command in ("status","ensure"):
-        print(json.dumps({"installed":str(installed) if installed else None,
+        print(json.dumps({"target":str(target),"installed":str(installed) if installed else None,
               "skills":{k:str(found[k]/"SKILL.md") for k in wanted if k in found},
               "missing":missing},ensure_ascii=False,indent=2))
     if missing:

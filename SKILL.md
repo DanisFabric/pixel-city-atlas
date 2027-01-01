@@ -7,6 +7,11 @@ description: "Build or refine explorable isometric pixel cities based on real pl
 
 Make a place recognizable from its street layout, skyline and everyday activity. Carry forward the visual scale and review methods developed for Silicon Valley, Manhattan and Shibuya. Let the new location determine its terrain, buildings, travel patterns and pace.
 
+## Run in the current agent
+
+- Resolve `$SKILL` to the directory containing this file. Keep `scripts/`, `assets/` and `references/` together. Run commands from the user's workspace and pass the script's full path. If the host uses a fresh shell per call, set `SKILL` again or substitute its absolute path. Use the available Python 3 launcher, such as `python3` or `py -3`.
+- Use the host's file, terminal, map, browser and media tools where available. Read linked guides by relative path even when the host has no skill dispatcher. A local checkout works the same way. If a tool is unavailable, use supplied materials or the offline kit where possible. Clearly separate source checks from browser checks and identify any unverified geography.
+
 ## Define the scope
 
 - Honor the requested medium, language, period, boundaries and technology. For an existing project, find the source scenes, coordinate system, interaction code and build entry point. Edit the sources and regenerate the affected outputs. For a question or planning request, answer at that level.
@@ -15,7 +20,7 @@ Make a place recognizable from its street layout, skyline and everyday activity.
 
 ## Use NB3 Pixel Craft for new art
 
-Set `$SKILL` to the directory containing this file. Read [NB3 creation and import](references/nb3.md) when starting a city or creating characters, actions, animals, props, plants or scenes.
+Read [NB3 creation and import](references/nb3.md) when starting a city or creating characters, actions, animals, props, plants or scenes.
 
 When installation is allowed, run `python3 "$SKILL/scripts/nb3.py" ensure`. It discovers existing tools, reuses complete installations, installs missing skills from the pinned upstream repository and checks them again. The default `atlas.py new` runs this step too. Skip installation for discussion, geography checks, music, deployment, rebuilds and playback.
 
